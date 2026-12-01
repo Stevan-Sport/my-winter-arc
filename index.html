@@ -8,8 +8,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="YEARS ARC">
   <title>YEARS ARC</title>
-
-
 <style>
 /* ==========================================
    YEARS ARC — BLACKOUT / DARK RED
@@ -456,6 +454,23 @@ label {
 
 .page.active {
   display: block;
+}
+
+/* Sous-pages (ex : SÉANCE / PROGRÈS / CORPS dans le Sport) */
+.subpage {
+  display: none;
+}
+
+.subpage.active {
+  display: block;
+}
+
+.tabs .tab {
+  flex: 1;
+}
+
+#sportTabs {
+  margin: 14px 0 6px;
 }
 
 /* WEEKLY DAY SELECTOR */
@@ -1051,6 +1066,15 @@ hr {
 <section class="page" id="sport">
   <h1>SPORT.</h1>
   <p class="muted small">Construis tes séances, garde une trace de tes performances.</p>
+
+  <div class="tabs" id="sportTabs">
+    <button class="tab active" data-sub="session">SÉANCE</button>
+    <button class="tab" data-sub="progress">PROGRÈS</button>
+    <button class="tab" data-sub="body">CORPS</button>
+  </div>
+
+  <!-- SÉANCE : programme, choix du jour, chrono -->
+  <div class="subpage active" id="sport-session">
   <div class="card">
     <h3>TON PROGRAMME</h3>
     <div class="form-grid">
@@ -1135,6 +1159,10 @@ hr {
     <button class="primary full" id="confirmExercise">ENREGISTRER L'EXERCICE</button>
     <button class="secondary full" style="margin-top:7px" id="cancelExercise">ANNULER</button>
   </div>
+  </div>
+
+  <!-- PROGRÈS : historique et records -->
+  <div class="subpage" id="sport-progress">
   <div class="card">
     <h3>HISTORIQUE DES SÉANCES</h3>
    <div id="workoutHistory"></div>
@@ -1180,7 +1208,10 @@ hr {
     <div id="performanceHistory"></div>
   </div>
 
-  <!-- BODY TRACKER -->
+  </div>
+
+  <!-- CORPS : poids et mensurations -->
+  <div class="subpage" id="sport-body">
   <div class="card" id="bodyTracker">
     <h3>BODY TRACKER</h3>
     <p class="muted small">
@@ -1226,10 +1257,15 @@ hr {
     </button>
 
     <hr>
+    <div class="group-label">ÉVOLUTION DU POIDS</div>
+    <div id="bodyChart" style="margin-top:12px; min-height:60px"></div>
+
+    <hr>
     <div class="group-label">DERNIÈRES MESURES</div>
     <div id="bodyHistory">
       <p class="empty">Aucune mesure enregistrée.</p>
     </div>
+  </div>
   </div>
 </section>
 
@@ -1287,14 +1323,6 @@ hr {
     <h3>TES ANNÉES YEARS ARC</h3>
     <div id="yearHistory"></div>
   </div>
-  <div class="card">
-    <h3>SAUVEGARDE</h3>
-    <p class="muted small">Tes données sont stockées uniquement sur cet appareil. Exporte-les de temps en temps pour ne rien perdre (changement de téléphone, données du navigateur effacées).</p>
-    <button class="secondary full" id="exportData">EXPORTER MES DONNÉES</button>
-    <button class="secondary full" style="margin-top:8px" id="importDataBtn">IMPORTER UNE SAUVEGARDE</button>
-    <input type="file" id="importDataFile" accept="application/json,.json" style="display:none">
-    <p class="muted small" id="backupMessage"></p>
-  </div>
   <div class="card achievements-card">
   <details id="achievementsSection">
     <summary>🏆 ACHIEVEMENTS</summary>
@@ -1321,6 +1349,70 @@ hr {
   </details>
 </div>
 </section>
+
+<!-- RÉGLAGES -->
+<section class="page" id="settings">
+  <h1>RÉGLAGES.</h1>
+  <p class="muted small">Adapte l'appli à ta façon de t'entraîner.</p>
+
+  <div class="card">
+    <h3>MES HABITUDES QUOTIDIENNES</h3>
+    <p class="muted small">Ce sont les cases à cocher chaque jour sur l'accueil. Pour valider ta journée, il faut toutes les cocher.</p>
+    <div id="settingsHabits"></div>
+    <hr>
+    <div class="group-label" id="habitFormTitle">AJOUTER UNE HABITUDE</div>
+    <div class="form-grid">
+      <div>
+        <label>Icône (emoji)</label>
+        <input id="habitIcon" maxlength="4" placeholder="✅">
+      </div>
+      <div>
+        <label>Catégorie</label>
+        <select id="habitGroup">
+          <option value="forbidden">LES INTERDITS</option>
+          <option value="work">LE TAF</option>
+          <option value="machine">LA MACHINE</option>
+        </select>
+      </div>
+    </div>
+    <label>Nom de l'habitude</label>
+    <input id="habitName" maxlength="40" placeholder="Ex : 2 litres d'eau">
+    <button class="primary full" id="saveHabit">AJOUTER L'HABITUDE</button>
+    <button class="secondary full" style="margin-top:7px;display:none" id="cancelHabit">ANNULER</button>
+    <button class="secondary full" style="margin-top:7px" id="resetHabits">REMETTRE LES HABITUDES D'ORIGINE</button>
+  </div>
+
+  <div class="card">
+    <h3>OBJECTIFS DE LA SEMAINE</h3>
+    <p class="muted small">Exemple : Salle 5 fois par semaine. Ils ne bloquent pas la validation de ta journée.</p>
+    <div id="settingsWeekly"></div>
+    <hr>
+    <div class="group-label" id="weeklyFormTitle">AJOUTER UN OBJECTIF</div>
+    <div class="form-grid">
+      <div>
+        <label>Icône (emoji)</label>
+        <input id="weeklyIcon" maxlength="4" placeholder="🎯">
+      </div>
+      <div>
+        <label>Fois par semaine</label>
+        <input id="weeklyTarget" type="number" min="1" max="7" value="3">
+      </div>
+    </div>
+    <label>Nom de l'objectif</label>
+    <input id="weeklyName" maxlength="40" placeholder="Ex : Natation">
+    <button class="primary full" id="saveWeekly">AJOUTER L'OBJECTIF</button>
+    <button class="secondary full" style="margin-top:7px;display:none" id="cancelWeekly">ANNULER</button>
+  </div>
+
+  <div class="card">
+    <h3>SAUVEGARDE</h3>
+    <p class="muted small">Tes données sont stockées uniquement sur cet appareil. Exporte-les de temps en temps pour ne rien perdre (changement de téléphone, données du navigateur effacées).</p>
+    <button class="secondary full" id="exportData">EXPORTER MES DONNÉES</button>
+    <button class="secondary full" style="margin-top:8px" id="importDataBtn">IMPORTER UNE SAUVEGARDE</button>
+    <input type="file" id="importDataFile" accept="application/json,.json" style="display:none">
+    <p class="muted small" id="backupMessage"></p>
+  </div>
+</section>
 </div>
 
 <nav class="nav">
@@ -1328,6 +1420,7 @@ hr {
   <button data-page="sport"><span class="nav-icon">↗</span>SPORT</button>
   <button data-page="glow"><span class="nav-icon">✦</span>GLOW UP</button>
   <button data-page="stats"><span class="nav-icon">▦</span>STATS</button>
+  <button data-page="settings"><span class="nav-icon">⚙</span>RÉGLAGES</button>
 </nav>
 
 <div class="achievement-overlay" id="achievementOverlay">
@@ -1342,15 +1435,21 @@ hr {
     </button>
   </div>
 </div>
-  
+
 <script>
 "use strict";
+/* ===== js/config.js ===== */
 
-/* YEARS ARC — données personnelles stockées sur cet appareil */
+/* YEARS ARC — Constantes et réglages par défaut */
+
+/* Les données personnelles sont stockées uniquement sur cet appareil. */
 
 const STORAGE_KEY = "yearsArcData_v1";
 const DAY_MS = 86400000;
-const HABITS = [
+
+/* Habitudes proposées au premier lancement. Elles se modifient ensuite
+   dans la page RÉGLAGES (elles sont alors enregistrées dans tes données). */
+const DEFAULT_HABITS = [
   {id:"water",name:"Que de l'eau",icon:"💧",group:"forbidden"},
   {id:"fastfood",name:"Zéro fast food",icon:"🍔",group:"forbidden"},
   {id:"phone",name:"Zéro téléphone en mangeant",icon:"📵",group:"forbidden"},
@@ -1359,12 +1458,21 @@ const HABITS = [
   {id:"steps",name:"10k pas",icon:"👟",group:"machine"},
   {id:"sleep",name:"7-8h de sommeil",icon:"🌙",group:"machine"}
 ];
-const WEEKLY = [
+const DEFAULT_WEEKLY = [
   {id:"gym",name:"Salle",icon:"🏋️",target:5},
   {id:"run",name:"Courir",icon:"🏃",target:2}
 ];
+const HABIT_GROUPS = {
+  forbidden:"LES INTERDITS",
+  work:"LE TAF",
+  machine:"LA MACHINE"
+};
 const DAYS = ["LUN","MAR","MER","JEU","VEN","SAM","DIM"];
 const MONTHS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+
+/* ===== js/utils.js ===== */
+
+/* YEARS ARC — Outils : dates et sécurité du texte */
 
 function localDate(d=new Date()) {
   return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
@@ -1391,6 +1499,11 @@ function escapeHTML(value) {
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[c]));
 }
+
+/* ===== js/data.js ===== */
+
+/* YEARS ARC — Données : chargement et sauvegarde */
+
 function defaultData() {
   const today=localDate();
   return {
@@ -1436,6 +1549,26 @@ function ensureDay(date) {
   if(!data.habits[date]) data.habits[date]={};
   if(!data.weekly[date]) data.weekly[date]={};
 }
+
+/* Habitudes et objectifs actuels : ceux des réglages, sinon ceux par défaut.
+   Les anciennes données (sans réglages) continuent donc de fonctionner. */
+function getHabits() {
+  const list=data.settings && data.settings.habits;
+  return Array.isArray(list) && list.length ? list : DEFAULT_HABITS;
+}
+function getWeekly() {
+  const list=data.settings && data.settings.weekly;
+  return Array.isArray(list) ? list : DEFAULT_WEEKLY;
+}
+function updateSettings(changes) {
+  data.settings=Object.assign({},data.settings||{},changes);
+  save();
+}
+
+/* ===== js/arc.js ===== */
+
+/* YEARS ARC — Logique de l'arc : année, avertissements, jours manqués */
+
 function currentYearInfo(date=localDate()) {
   const elapsed=Math.max(0,diffDays(data.startDate,date));
   const year=Math.floor(elapsed/365)+1;
@@ -1481,7 +1614,7 @@ function processPastDays() {
 }
 function dayComplete(date) {
   const h=data.habits[date]||{};
-  return HABITS.every(item=>h[item.id]===true);
+  return getHabits().every(item=>h[item.id]===true);
 }
 function weeklyCount(id,date=localDate()) {
   const start=weekStart(date);
@@ -1493,45 +1626,26 @@ function weeklyCount(id,date=localDate()) {
   return count;
 }
 
-/* Navigation */
-function showPage(page) {
-  window.scrollTo(0,0);
-  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===page));
-  document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
-  if(page==="sport") renderSport();
-  if(page==="stats") renderStats();
-}
-document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+/* ===== js/home.js ===== */
 
-/* MASQUER LA NAVIGATION AU DÉFILEMENT */
-const bottomNav = document.querySelector(".nav");
-let lastScrollY = window.scrollY;
-
-window.addEventListener("scroll", () => {
-  const currentScrollY = window.scrollY;
-
-  if (currentScrollY < 40) {
-    bottomNav.classList.remove("nav-hidden");
-  } else if (currentScrollY > lastScrollY + 8) {
-    bottomNav.classList.add("nav-hidden");
-  } else if (currentScrollY < lastScrollY - 8) {
-    bottomNav.classList.remove("nav-hidden");
-  }
-
-  lastScrollY = Math.max(0, currentScrollY);
-}, { passive: true });
+/* YEARS ARC — Page Accueil : habitudes et validation du jour */
 
 /* Accueil et habitudes */
 function renderHabitGroup(containerId,group) {
   const el=document.getElementById(containerId);
   el.innerHTML="";
   const today=localDate();
-  HABITS.filter(h=>h.group===group).forEach(h=>{
+  const items=getHabits().filter(h=>h.group===group);
+  if(!items.length) {
+    el.innerHTML='<p class="empty">Aucune habitude dans cette catégorie.</p>';
+    return;
+  }
+  items.forEach(h=>{
     const row=document.createElement("div");
     row.className="habit-row";
     const checked=!!data.habits[today]?.[h.id];
     row.innerHTML=`
-      <span class="habit-icon">${h.icon}</span>
+      <span class="habit-icon">${escapeHTML(h.icon)}</span>
       <span class="habit-name">${escapeHTML(h.name)}</span>
       <input class="check" type="checkbox" aria-label="${escapeHTML(h.name)}" ${checked?"checked":""}>
     `;
@@ -1549,16 +1663,21 @@ function renderWeekly() {
   const el=document.getElementById("weeklyHabits");
   el.innerHTML="";
   const today=localDate();
-  WEEKLY.forEach(item=>{
+  const goals=getWeekly();
+  if(!goals.length) {
+    el.innerHTML='<p class="empty">Aucun objectif hebdomadaire. Tu peux en ajouter dans les réglages.</p>';
+    return;
+  }
+  goals.forEach(item=>{
     const count=weeklyCount(item.id,today);
     const row=document.createElement("div");
     row.className="weekly-row";
     const checked=!!data.weekly[today]?.[item.id];
     row.innerHTML=`
-      <span class="habit-icon">${item.icon}</span>
-      <span class="weekly-info">${item.name}<span class="habit-sub">Objectif : ${item.target} fois par semaine</span></span>
-      <span class="weekly-count">${count}/${item.target}</span>
-      <input class="check" type="checkbox" aria-label="${item.name}" ${checked?"checked":""}>
+      <span class="habit-icon">${escapeHTML(item.icon)}</span>
+      <span class="weekly-info">${escapeHTML(item.name)}<span class="habit-sub">Objectif : ${escapeHTML(item.target)} fois par semaine</span></span>
+      <span class="weekly-count">${count}/${escapeHTML(item.target)}</span>
+      <input class="check" type="checkbox" aria-label="${escapeHTML(item.name)}" ${checked?"checked":""}>
     `;
     row.querySelector("input").addEventListener("change",e=>{
       ensureDay(today);
@@ -1618,7 +1737,7 @@ function renderHome() {
   document.getElementById("validationMessage").textContent=validated
     ?"Ta journée est enregistrée. Reviens demain."
     :complete?"Toutes tes habitudes sont cochées. Tu peux valider ta journée."
-    :"Coche tes 7 habitudes quotidiennes pour valider ta journée.";
+    :"Coche tes "+getHabits().length+" habitudes quotidiennes pour valider ta journée.";
   document.getElementById("myDuoStatus").textContent=validated?"Journée validée":"Pas encore validé";
   document.getElementById("myDuoStatus").className=validated?"status-done":"status-wait";
 }
@@ -1633,6 +1752,10 @@ document.getElementById("validateDay").addEventListener("click",()=>{
   checkAchievements();
   renderHome();
 });
+
+/* ===== js/sport.js ===== */
+
+/* YEARS ARC — Page Sport : programme, historique, records, corps */
 
 /* SPORT */
 let selectedDay=(new Date().getDay()+6)%7;
@@ -1655,6 +1778,24 @@ function setWorkout(date,list) {
   if(data.sportMode==="fixed") data.templates[key]=list;
   else data.workouts[key]=list;
 }
+/* Sous-onglets de la page Sport : SÉANCE / PROGRÈS / CORPS */
+let sportTab="session";
+function showSportTab(tab) {
+  sportTab=tab;
+  document.querySelectorAll("#sportTabs .tab").forEach(b=>b.classList.toggle("active",b.dataset.sub===tab));
+  document.querySelectorAll("#sport .subpage").forEach(p=>p.classList.toggle("active",p.id==="sport-"+tab));
+}
+document.querySelectorAll("#sportTabs .tab").forEach(b=>b.addEventListener("click",()=>{
+  showSportTab(b.dataset.sub);
+  window.scrollTo(0,0);
+}));
+/* Petit point sur l'onglet SÉANCE quand une séance tourne en arrière-plan */
+function updateSessionBadge() {
+  const running=typeof activeWorkout!=="undefined" && activeWorkout && !activeWorkout.finished;
+  const tab=document.querySelector('#sportTabs [data-sub="session"]');
+  if(tab) tab.textContent=running?"SÉANCE ●":"SÉANCE";
+}
+
 function renderSport() {
   document.getElementById("sportModeText").textContent=data.sportMode==="fixed"
     ?"Ton programme se répète chaque semaine. Tu peux modifier chaque journée quand tu le souhaites."
@@ -1960,6 +2101,8 @@ function renderBodyTracker() {
 
   const measurements = data.bodyMeasurements || [];
 
+  renderBodyChart(measurements);
+
   if (measurements.length === 0) {
     history.innerHTML = '<p class="empty">Aucune mesure enregistrée.</p>';
     return;
@@ -1982,6 +2125,50 @@ function renderBodyTracker() {
       </div>
     `)
     .join("");
+}
+
+/* Courbe du poids */
+function renderBodyChart(measurements) {
+  const el = document.getElementById("bodyChart");
+  if (!el) return;
+
+  const points = measurements
+    .filter(m => m.weight !== null && m.weight !== undefined && Number.isFinite(Number(m.weight)))
+    .map(m => ({ date: m.date, weight: Number(m.weight) }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  if (points.length < 2) {
+    el.innerHTML = '<p class="muted small">Enregistre au moins deux pesées pour voir ta courbe.</p>';
+    return;
+  }
+
+  const values = points.map(p => p.weight);
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const range = Math.max(max - min, 0.5);
+
+  const coords = points.map((p, i) => ({
+    x: 30 + i * (240 / (points.length - 1)),
+    y: 32 + (1 - (p.weight - min) / range) * 70,
+    weight: p.weight
+  }));
+
+  const shortDate = d => parseDate(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+  const first = coords[0];
+  const last = coords[coords.length - 1];
+  const change = Math.round((last.weight - first.weight) * 10) / 10;
+
+  el.innerHTML = `
+    <svg viewBox="0 0 300 145" width="100%" role="img" aria-label="Évolution du poids">
+      <polyline points="${coords.map(c => c.x + "," + c.y).join(" ")}" fill="none"
+        stroke="#8b0000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      ${coords.map(c => `<circle cx="${c.x}" cy="${c.y}" r="3.5" fill="#8b0000"/>`).join("")}
+      <text x="${first.x}" y="${first.y - 9}" fill="#cfcfcf" font-size="11" text-anchor="middle">${first.weight} kg</text>
+      <text x="${last.x}" y="${last.y - 9}" fill="#cfcfcf" font-size="11" text-anchor="middle">${last.weight} kg</text>
+      <text x="${first.x}" y="135" fill="#92918d" font-size="10" text-anchor="middle">${escapeHTML(shortDate(points[0].date))}</text>
+      <text x="${last.x}" y="135" fill="#92918d" font-size="10" text-anchor="middle">${escapeHTML(shortDate(points[points.length - 1].date))}</text>
+    </svg>
+    <p class="muted small">Depuis le ${escapeHTML(shortDate(points[0].date))} : ${change > 0 ? "+" : ""}${change} kg</p>`;
 }
 
 document.getElementById("saveBodyMeasurement")?.addEventListener("click", () => {
@@ -2037,7 +2224,11 @@ document.getElementById("saveBodyMeasurement")?.addEventListener("click", () => 
 
   alert("Mesures enregistrées !");
 });
-  
+
+/* ===== js/session.js ===== */
+
+/* YEARS ARC — Mode séance : chrono et enchaînement des séries */
+
 /* MODE SÉANCE — MINUTEUR ET ENCHAÎNEMENT */
 
 const WORKOUT_KEY = "yearsArcActiveWorkout_v1";
@@ -2055,6 +2246,7 @@ function persistWorkout() {
       localStorage.removeItem(WORKOUT_KEY);
     }
   } catch (e) {}
+  updateSessionBadge();
 }
 
 /* Son et vibration à la fin d'un repos */
@@ -2536,10 +2728,15 @@ function restoreWorkout() {
     document.getElementById("sessionFinishedActions").style.display = "none";
     renderActiveSession();
     startWorkoutInterval();
+    updateSessionBadge();
   } catch (e) {
     try { localStorage.removeItem(WORKOUT_KEY); } catch (_) {}
   }
 }
+
+/* ===== js/glow.js ===== */
+
+/* YEARS ARC — Page Glow Up : objectifs et gratitude */
 
 /* GLOW UP : objectifs et gratitude */
 function renderGoals() {
@@ -2575,6 +2772,9 @@ document.getElementById("saveGratitude").addEventListener("click",()=>{
   document.getElementById("gratitudeSaved").textContent="Enregistré pour aujourd'hui.";
 });
 
+/* ===== js/achievements.js ===== */
+
+/* YEARS ARC — Badges et récompenses */
 
 /* YEARS ARC — SYSTÈME DE RÉCOMPENSES */
 
@@ -2792,6 +2992,10 @@ document.getElementById("closeAchievement").addEventListener("click",()=>{
   }
 });
 
+/* ===== js/stats.js ===== */
+
+/* YEARS ARC — Page Stats : calendrier et historique des années */
+
 /* STATS ET CALENDRIER */
 let calendarDate=new Date();
 function renderStats() {
@@ -2853,7 +3057,240 @@ function renderYearHistory() {
   el.innerHTML=html;
 }
 
-/* SAUVEGARDE : export et import */
+/* ===== js/settings.js ===== */
+
+/* YEARS ARC — Page Réglages : habitudes, objectifs de la semaine, sauvegarde */
+
+let editingHabitId = null;
+let editingWeeklyId = null;
+
+function newId(prefix) {
+  return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+}
+
+function renderSettings() {
+  renderSettingsHabits();
+  renderSettingsWeekly();
+}
+
+/* ---------- Habitudes quotidiennes ---------- */
+
+function renderSettingsHabits() {
+  const el = document.getElementById("settingsHabits");
+  el.innerHTML = "";
+
+  Object.keys(HABIT_GROUPS).forEach(group => {
+    const label = document.createElement("div");
+    label.className = "group-label";
+    label.style.marginTop = "14px";
+    label.textContent = HABIT_GROUPS[group];
+    el.appendChild(label);
+
+    const items = getHabits().filter(h => h.group === group);
+
+    if (!items.length) {
+      el.insertAdjacentHTML("beforeend", '<p class="empty">Aucune habitude dans cette catégorie.</p>');
+      return;
+    }
+
+    items.forEach(h => {
+      const row = document.createElement("div");
+      row.className = "habit-row";
+      row.innerHTML = `
+        <span class="habit-icon">${escapeHTML(h.icon)}</span>
+        <span class="habit-name">${escapeHTML(h.name)}</span>
+        <div class="exercise-actions">
+          <button class="mini-btn" data-edit>MODIFIER</button>
+          <button class="mini-btn" data-delete>×</button>
+        </div>`;
+      row.querySelector("[data-edit]").addEventListener("click", () => startEditHabit(h.id));
+      row.querySelector("[data-delete]").addEventListener("click", () => deleteHabit(h.id));
+      el.appendChild(row);
+    });
+  });
+}
+
+function resetHabitForm() {
+  editingHabitId = null;
+  document.getElementById("habitName").value = "";
+  document.getElementById("habitIcon").value = "";
+  document.getElementById("habitGroup").value = "forbidden";
+  document.getElementById("habitFormTitle").textContent = "AJOUTER UNE HABITUDE";
+  document.getElementById("saveHabit").textContent = "AJOUTER L'HABITUDE";
+  document.getElementById("cancelHabit").style.display = "none";
+}
+
+function startEditHabit(id) {
+  const habit = getHabits().find(h => h.id === id);
+  if (!habit) return;
+
+  editingHabitId = id;
+  document.getElementById("habitName").value = habit.name;
+  document.getElementById("habitIcon").value = habit.icon;
+  document.getElementById("habitGroup").value = habit.group;
+  document.getElementById("habitFormTitle").textContent = "MODIFIER L'HABITUDE";
+  document.getElementById("saveHabit").textContent = "ENREGISTRER LES CHANGEMENTS";
+  document.getElementById("cancelHabit").style.display = "block";
+  document.getElementById("habitFormTitle").scrollIntoView({ behavior: "smooth", block: "center" });
+  document.getElementById("habitName").focus();
+}
+
+function deleteHabit(id) {
+  const list = getHabits();
+  const habit = list.find(h => h.id === id);
+  if (!habit) return;
+
+  if (list.length <= 1) {
+    alert("Il faut garder au moins une habitude pour pouvoir valider ta journée.");
+    return;
+  }
+
+  if (!confirm("Supprimer « " + habit.name + " » ? Les journées déjà validées sont conservées.")) return;
+
+  updateSettings({ habits: list.filter(h => h.id !== id) });
+  if (editingHabitId === id) resetHabitForm();
+  renderSettings();
+  renderHome();
+}
+
+document.getElementById("saveHabit").addEventListener("click", () => {
+  const name = document.getElementById("habitName").value.trim();
+  const icon = document.getElementById("habitIcon").value.trim() || "✅";
+  const group = document.getElementById("habitGroup").value;
+
+  if (!name) {
+    alert("Donne un nom à ton habitude.");
+    return;
+  }
+  if (!HABIT_GROUPS[group]) return;
+
+  const list = getHabits().map(h => ({ ...h }));
+
+  if (editingHabitId) {
+    const habit = list.find(h => h.id === editingHabitId);
+    if (habit) {
+      habit.name = name;
+      habit.icon = icon;
+      habit.group = group;
+    }
+  } else {
+    list.push({ id: newId("h"), name, icon, group });
+  }
+
+  updateSettings({ habits: list });
+  resetHabitForm();
+  renderSettings();
+  renderHome();
+});
+
+document.getElementById("cancelHabit").addEventListener("click", resetHabitForm);
+
+document.getElementById("resetHabits").addEventListener("click", () => {
+  if (!confirm("Remettre la liste d'habitudes d'origine ? Tes habitudes personnalisées disparaîtront de la liste (l'historique est conservé).")) return;
+  updateSettings({ habits: DEFAULT_HABITS.map(h => ({ ...h })) });
+  resetHabitForm();
+  renderSettings();
+  renderHome();
+});
+
+/* ---------- Objectifs de la semaine ---------- */
+
+function renderSettingsWeekly() {
+  const el = document.getElementById("settingsWeekly");
+  el.innerHTML = "";
+  const goals = getWeekly();
+
+  if (!goals.length) {
+    el.innerHTML = '<p class="empty">Aucun objectif pour le moment.</p>';
+    return;
+  }
+
+  goals.forEach(g => {
+    const row = document.createElement("div");
+    row.className = "weekly-row";
+    row.innerHTML = `
+      <span class="habit-icon">${escapeHTML(g.icon)}</span>
+      <span class="weekly-info">${escapeHTML(g.name)}<span class="habit-sub">${escapeHTML(g.target)} fois par semaine</span></span>
+      <div class="exercise-actions">
+        <button class="mini-btn" data-edit>MODIFIER</button>
+        <button class="mini-btn" data-delete>×</button>
+      </div>`;
+    row.querySelector("[data-edit]").addEventListener("click", () => startEditWeekly(g.id));
+    row.querySelector("[data-delete]").addEventListener("click", () => deleteWeekly(g.id));
+    el.appendChild(row);
+  });
+}
+
+function resetWeeklyForm() {
+  editingWeeklyId = null;
+  document.getElementById("weeklyName").value = "";
+  document.getElementById("weeklyIcon").value = "";
+  document.getElementById("weeklyTarget").value = 3;
+  document.getElementById("weeklyFormTitle").textContent = "AJOUTER UN OBJECTIF";
+  document.getElementById("saveWeekly").textContent = "AJOUTER L'OBJECTIF";
+  document.getElementById("cancelWeekly").style.display = "none";
+}
+
+function startEditWeekly(id) {
+  const goal = getWeekly().find(g => g.id === id);
+  if (!goal) return;
+
+  editingWeeklyId = id;
+  document.getElementById("weeklyName").value = goal.name;
+  document.getElementById("weeklyIcon").value = goal.icon;
+  document.getElementById("weeklyTarget").value = goal.target;
+  document.getElementById("weeklyFormTitle").textContent = "MODIFIER L'OBJECTIF";
+  document.getElementById("saveWeekly").textContent = "ENREGISTRER LES CHANGEMENTS";
+  document.getElementById("cancelWeekly").style.display = "block";
+  document.getElementById("weeklyFormTitle").scrollIntoView({ behavior: "smooth", block: "center" });
+  document.getElementById("weeklyName").focus();
+}
+
+function deleteWeekly(id) {
+  const list = getWeekly();
+  const goal = list.find(g => g.id === id);
+  if (!goal) return;
+
+  if (!confirm("Supprimer l'objectif « " + goal.name + " » ?")) return;
+
+  updateSettings({ weekly: list.filter(g => g.id !== id) });
+  if (editingWeeklyId === id) resetWeeklyForm();
+  renderSettings();
+  renderHome();
+}
+
+document.getElementById("saveWeekly").addEventListener("click", () => {
+  const name = document.getElementById("weeklyName").value.trim();
+  const icon = document.getElementById("weeklyIcon").value.trim() || "🎯";
+  const target = Math.min(7, Math.max(1, Math.round(Number(document.getElementById("weeklyTarget").value) || 1)));
+
+  if (!name) {
+    alert("Donne un nom à ton objectif.");
+    return;
+  }
+
+  const list = getWeekly().map(g => ({ ...g }));
+
+  if (editingWeeklyId) {
+    const goal = list.find(g => g.id === editingWeeklyId);
+    if (goal) {
+      goal.name = name;
+      goal.icon = icon;
+      goal.target = target;
+    }
+  } else {
+    list.push({ id: newId("w"), name, icon, target });
+  }
+
+  updateSettings({ weekly: list });
+  resetWeeklyForm();
+  renderSettings();
+  renderHome();
+});
+
+document.getElementById("cancelWeekly").addEventListener("click", resetWeeklyForm);
+
+/* ---------- Sauvegarde : export et import ---------- */
 document.getElementById("exportData").addEventListener("click", async () => {
   const json = JSON.stringify(data, null, 2);
   const name = "years-arc-sauvegarde-" + localDate() + ".json";
@@ -2920,6 +3357,39 @@ document.getElementById("importDataFile").addEventListener("change", e => {
   reader.readAsText(file);
 });
 
+/* ===== js/main.js ===== */
+
+/* YEARS ARC — Navigation et démarrage de l'appli */
+
+/* Navigation */
+function showPage(page) {
+  window.scrollTo(0,0);
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===page));
+  document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+  if(page==="sport") renderSport();
+  if(page==="stats") renderStats();
+  if(page==="settings") renderSettings();
+}
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+
+/* MASQUER LA NAVIGATION AU DÉFILEMENT */
+const bottomNav = document.querySelector(".nav");
+let lastScrollY = window.scrollY;
+
+window.addEventListener("scroll", () => {
+  const currentScrollY = window.scrollY;
+
+  if (currentScrollY < 40) {
+    bottomNav.classList.remove("nav-hidden");
+  } else if (currentScrollY > lastScrollY + 8) {
+    bottomNav.classList.add("nav-hidden");
+  } else if (currentScrollY < lastScrollY - 8) {
+    bottomNav.classList.remove("nav-hidden");
+  }
+
+  lastScrollY = Math.max(0, currentScrollY);
+}, { passive: true });
+
 /* Démarrage */
 processPastDays();
 renderHome();
@@ -2954,6 +3424,7 @@ document.addEventListener("visibilitychange", () => {
     renderStats();
   }
 });
+
 </script>
 </body>
 </html>
