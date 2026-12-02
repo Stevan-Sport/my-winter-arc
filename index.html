@@ -1231,6 +1231,115 @@ label {
   font-size: 22px;
 }
 
+/* ---------- Messages et confirmations ---------- */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  z-index: 90;
+  max-width: min(92vw, 420px);
+  background: var(--panel2);
+  color: var(--text);
+  border: 1px solid var(--blue);
+  border-radius: 14px;
+  padding: 13px 18px;
+  font-size: 14px;
+  line-height: 1.4;
+  box-shadow: 0 12px 34px -10px var(--blue-glow);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 12px);
+  transition: opacity .2s, transform .2s;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(2, 4, 10, .8);
+}
+
+.dialog-overlay.show {
+  display: flex;
+}
+
+.dialog-box {
+  width: 100%;
+  max-width: 340px;
+  background: var(--panel);
+  border: 1px solid var(--line2);
+  border-radius: 20px;
+  padding: 22px 20px 18px;
+}
+
+.dialog-box p {
+  margin: 0 0 18px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.dialog-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* ---------- Glow up ---------- */
+
+.stat-row.two {
+  grid-template-columns: 1fr 1fr;
+}
+
+.goal-row .goal-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.goal-row.done .goal-text {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.journal-entry {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.journal-entry:last-child {
+  border-bottom: 0;
+}
+
+.journal-entry time {
+  display: block;
+  text-transform: lowercase;
+  color: var(--blue-hi);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.journal-entry time::first-letter {
+  text-transform: uppercase;
+}
+
+.journal-entry p {
+  margin: 5px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
 /* ---------- Divers ---------- */
 
 hr {
@@ -1544,22 +1653,48 @@ hr {
 <!-- GLOW UP -->
 
 <section class="page" id="glow">
-  <h1>GLOW UP.</h1>
+  <h1>Glow up.</h1>
   <p class="muted small">Tes objectifs. Ton évolution. À ton rythme.</p>
-  <div class="card">
-    <h3>MES OBJECTIFS</h3>
-    <div id="goalsList"></div>
-    <hr>
-    <label>Ajouter un objectif</label>
-    <input id="goalInput" placeholder="Ex : Lire 20 minutes par jour">
-    <button class="primary full" id="addGoal">AJOUTER L'OBJECTIF</button>
+
+  <div class="tabs subtabs" id="glowTabs">
+    <button class="tab active" data-sub="goals">Objectifs</button>
+    <button class="tab" data-sub="gratitude">Gratitude</button>
   </div>
-  <div class="card">
-    <h3>GRATITUDE</h3>
-    <p class="muted small">Note une chose positive de ta journée.</p>
-    <textarea id="gratitudeInput" placeholder="Aujourd'hui, je suis reconnaissant(e) pour..."></textarea>
-    <button class="secondary full" id="saveGratitude">ENREGISTRER</button>
-    <p class="muted small" id="gratitudeSaved"></p>
+
+  <!-- OBJECTIFS -->
+  <div class="subpage active" id="glow-goals">
+    <div class="stat-row two">
+      <div class="stat"><strong id="goalsDoneCount">0/0</strong><span>Objectifs atteints</span></div>
+      <div class="stat"><strong id="goalsPercent">0 %</strong><span>Progression</span></div>
+    </div>
+    <div class="panel">
+      <div class="meter"><div class="meter-fill" id="goalsMeter"></div></div>
+      <div id="goalsList"></div>
+    </div>
+    <div class="panel">
+      <label for="goalInput">Ajouter un objectif</label>
+      <input id="goalInput" placeholder="Ex : Lire 20 minutes par jour">
+      <button class="primary full" id="addGoal">Ajouter l'objectif</button>
+    </div>
+  </div>
+
+  <!-- GRATITUDE -->
+  <div class="subpage" id="glow-gratitude">
+    <div class="stat-row two">
+      <div class="stat"><strong id="gratitudeStreak">0</strong><span>Jours d'affilée</span></div>
+      <div class="stat"><strong id="gratitudeTotal">0</strong><span>Jours écrits</span></div>
+    </div>
+    <div class="panel">
+      <h3>Aujourd'hui</h3>
+      <p class="muted small">Note une chose positive de ta journée. Ça coche ton habitude « Gratitude » sur l'accueil.</p>
+      <textarea id="gratitudeInput" placeholder="Aujourd'hui, je suis reconnaissant(e) pour..."></textarea>
+      <button class="primary full" id="saveGratitude">Enregistrer</button>
+      <p class="muted small" id="gratitudeSaved"></p>
+    </div>
+    <div class="panel">
+      <h3>Ton journal</h3>
+      <div id="gratitudeJournal"></div>
+    </div>
   </div>
 </section>
 
@@ -1713,6 +1848,18 @@ hr {
   <button data-page="settings"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg></span>Réglages</button>
 </nav>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="dialog-overlay" id="dialogOverlay">
+  <div class="dialog-box" role="dialog" aria-modal="true" aria-labelledby="dialogMessage">
+    <p id="dialogMessage"></p>
+    <div class="dialog-actions">
+      <button class="secondary" id="dialogCancel">Annuler</button>
+      <button class="primary" id="dialogOk">Confirmer</button>
+    </div>
+  </div>
+</div>
+
 <div class="achievement-overlay" id="achievementOverlay">
   <div class="achievement-popup">
     <div class="eyebrow">ACHIEVEMENT UNLOCKED</div>
@@ -1810,6 +1957,45 @@ function setupSubTabs(tabsId,containerId,prefix,scrollTop=true) {
   return show;
 }
 
+
+/* Messages dans l'appli (à la place des boîtes du navigateur) */
+let toastTimer=null;
+function toast(message,ms=3500) {
+  const el=document.getElementById("toast");
+  if(!el) return;
+  el.textContent=message;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove("show"),ms);
+}
+
+/* Demande de confirmation : renvoie une promesse (true = confirmé) */
+function askConfirm(message,options={}) {
+  const overlay=document.getElementById("dialogOverlay");
+  const ok=document.getElementById("dialogOk");
+  const cancel=document.getElementById("dialogCancel");
+  document.getElementById("dialogMessage").textContent=message;
+  ok.textContent=options.okLabel||"Confirmer";
+  ok.className=options.danger?"danger":"primary";
+  overlay.classList.add("show");
+  ok.focus();
+  return new Promise(resolve=>{
+    function close(result) {
+      overlay.classList.remove("show");
+      ok.removeEventListener("click",onOk);
+      cancel.removeEventListener("click",onCancel);
+      document.removeEventListener("keydown",onKey);
+      resolve(result);
+    }
+    const onOk=()=>close(true);
+    const onCancel=()=>close(false);
+    const onKey=e=>{ if(e.key==="Escape") close(false); };
+    ok.addEventListener("click",onOk);
+    cancel.addEventListener("click",onCancel);
+    document.addEventListener("keydown",onKey);
+  });
+}
+
 /* ===== js/data.js ===== */
 
 /* YEARS ARC — Données : chargement et sauvegarde */
@@ -1851,7 +2037,7 @@ function save() {
   } catch(e) {
     if(!saveErrorShown) {
       saveErrorShown=true;
-      alert("Impossible d'enregistrer tes données sur cet appareil (stockage plein ou bloqué). Exporte une sauvegarde dès que possible.");
+      toast("Impossible d'enregistrer tes données sur cet appareil (stockage plein ou bloqué). Exporte une sauvegarde dès que possible.",10000);
     }
   }
 }
@@ -1943,6 +2129,15 @@ function currentStreak() {
   let n=0;
   while(data.validatedDays.includes(d)) { n++; d=addDays(d,-1); }
   return n;
+}
+
+/* Coche un objectif de la semaine pour une date (renvoie true si c'est nouveau) */
+function tickWeeklyGoal(id,date) {
+  if(!getWeekly().some(g=>g.id===id)) return false;
+  ensureDay(date);
+  if(data.weekly[date][id]) return false;
+  data.weekly[date][id]=true;
+  return true;
 }
 
 /* ===== js/home.js ===== */
@@ -2151,7 +2346,7 @@ function renderHome() {
 document.getElementById("validateDay").addEventListener("click",()=>{
   const today=localDate();
   if(!dayComplete(today)) {
-    alert("Il te reste des habitudes à cocher avant de valider ta journée.");
+    toast("Il te reste des habitudes à cocher avant de valider ta journée.");
     return;
   }
   if(!data.validatedDays.includes(today)) data.validatedDays.push(today);
@@ -2229,8 +2424,8 @@ function renderSport() {
       <div class="exercise-details">${escapeHTML(ex.sets)} séries · ${escapeHTML(ex.reps)} répétitions · ${escapeHTML(ex.weight||"—")} kg · Repos ${escapeHTML(ex.rest)} sec
       ${ex.notes?'<br>'+escapeHTML(ex.notes):""}</div>`;
     el.querySelector("[data-edit]").addEventListener("click",()=>openExerciseForm(i));
-    el.querySelector("[data-delete]").addEventListener("click",()=>{
-      if(confirm("Supprimer cet exercice ?")) {
+    el.querySelector("[data-delete]").addEventListener("click",async ()=>{
+      if(await askConfirm("Supprimer cet exercice ?",{okLabel:"Supprimer",danger:true})) {
         const copy=[...getWorkout(date)];
         copy.splice(i,1);setWorkout(date,copy);save();renderSport();
       }
@@ -2266,7 +2461,7 @@ document.getElementById("cancelExercise").addEventListener("click",()=>{
 });
 document.getElementById("confirmExercise").addEventListener("click",()=>{
   const name=document.getElementById("exName").value.trim();
-  if(!name) { alert("Ajoute le nom de ton exercice.");return; }
+  if(!name) { toast("Ajoute le nom de ton exercice.");return; }
   const ex={
     name,
     sets:Math.max(1,Number(document.getElementById("exSets").value)||1),
@@ -2286,7 +2481,7 @@ document.getElementById("confirmExercise").addEventListener("click",()=>{
 document.getElementById("saveWorkout").addEventListener("click",()=>{
   const date=workoutDateForSelectedDay();
   const exercises=getWorkout(date);
-  if(!exercises.length) { alert("Ajoute au moins un exercice avant d'enregistrer.");return; }
+  if(!exercises.length) { toast("Ajoute au moins un exercice avant d'enregistrer.");return; }
   if(data.sportMode==="free") {
     data.workouts["free-"+date]=exercises;
   } else {
@@ -2296,7 +2491,7 @@ document.getElementById("saveWorkout").addEventListener("click",()=>{
   data.history[date]=JSON.parse(JSON.stringify(exercises));
   save();
   renderWorkoutHistory();
-  alert("Séance enregistrée.");
+  toast("Séance enregistrée.");
 });
 function renderWorkoutHistory() {
   const el = document.getElementById("workoutHistory");
@@ -2591,17 +2786,17 @@ document.getElementById("saveBodyMeasurement")?.addEventListener("click", () => 
   const notes = document.getElementById("bodyNotes").value.trim();
 
   if (!date) {
-    alert("Choisis une date.");
+    toast("Choisis une date.");
     return;
   }
 
   if (Object.values(values).every(value => value === null) && !notes) {
-    alert("Ajoute au moins une mesure ou une note.");
+    toast("Ajoute au moins une mesure ou une note.");
     return;
   }
 
   if (Object.values(values).some(value => value !== null && (!Number.isFinite(value) || value <= 0))) {
-    alert("Les mesures doivent être des nombres supérieurs à zéro.");
+    toast("Les mesures doivent être des nombres supérieurs à zéro.");
     return;
   }
 
@@ -2620,7 +2815,7 @@ document.getElementById("saveBodyMeasurement")?.addEventListener("click", () => 
   save();
   renderBodyTracker();
 
-  alert("Mesures enregistrées !");
+  toast("Mesures enregistrées !");
 });
 
 /* ===== js/session.js ===== */
@@ -2701,7 +2896,7 @@ function remainingSeconds(session) {
 
 function startWorkout() {
   if (activeWorkout && !activeWorkout.finished) {
-    alert("Une séance est déjà en cours.");
+    toast("Une séance est déjà en cours.");
     return;
   }
 
@@ -2709,7 +2904,7 @@ function startWorkout() {
   const exercises = JSON.parse(JSON.stringify(getWorkout(date)));
 
   if (!exercises.length) {
-    alert("Ajoute au moins un exercice avant de commencer.");
+    toast("Ajoute au moins un exercice avant de commencer.");
     return;
   }
 
@@ -2925,7 +3120,7 @@ function completeWorkoutSet() {
   const weight = weightRaw !== "" ? Number(weightRaw) : planned;
 
   if (weight !== null && (!Number.isFinite(weight) || weight < 0)) {
-    alert("La charge doit être un nombre positif.");
+    toast("La charge doit être un nombre positif.");
     return;
   }
 
@@ -3011,7 +3206,7 @@ function finishActiveWorkout() {
     activeWorkout = null;
     persistWorkout();
     document.getElementById("activeSession").style.display = "none";
-    alert("Séance annulée : aucune série n'a été validée, rien n'a été enregistré.");
+    toast("Séance annulée : aucune série n'a été validée, rien n'a été enregistré.");
     return;
   }
 
@@ -3053,9 +3248,13 @@ function finishActiveWorkout() {
     exercises: performed
   });
 
+  /* La séance coche automatiquement l'objectif « Salle » de la semaine */
+  const ticked = tickWeeklyGoal("gym", session.date);
+
   save();
   persistWorkout();
   checkAchievements();
+  if (ticked) toast("Objectif « Salle » coché pour aujourd'hui.");
 
   document.getElementById("sessionPhase").textContent = "SÉANCE TERMINÉE";
   document.getElementById("sessionTimer").textContent = "✓";
@@ -3091,7 +3290,7 @@ document.getElementById("pauseSession").addEventListener("click", toggleWorkoutP
 
 document.getElementById("skipExercise").addEventListener("click", skipWorkoutExercise);
 
-document.getElementById("stopSession").addEventListener("click", () => {
+document.getElementById("stopSession").addEventListener("click", async () => {
   const session = activeWorkout;
   if (!session || session.finished) return;
 
@@ -3099,7 +3298,7 @@ document.getElementById("stopSession").addEventListener("click", () => {
     ? "Aucune série n'a été validée. Annuler la séance sans l'enregistrer ?"
     : "Tu veux vraiment terminer cette séance maintenant ?";
 
-  if (confirm(message)) finishActiveWorkout();
+  if (await askConfirm(message,{okLabel:"Terminer"})) finishActiveWorkout();
 });
 
 document.getElementById("closeFinishedSession").addEventListener("click", () => {
@@ -3154,20 +3353,45 @@ function restoreWorkout() {
 
 /* YEARS ARC — Page Glow Up : objectifs et gratitude */
 
-/* GLOW UP : objectifs et gratitude */
+/* Sous-onglets : OBJECTIFS / GRATITUDE */
+setupSubTabs("glowTabs","glow","glow-");
+
+/* Objectifs : data.goals = liste de textes, data.goalsDone = textes déjà atteints */
+function goalsDoneList() {
+  data.goalsDone=Array.isArray(data.goalsDone)?data.goalsDone:[];
+  return data.goalsDone;
+}
+
 function renderGoals() {
   const el=document.getElementById("goalsList");
-  if(!data.goals.length) {
+  const done=goalsDoneList().filter(g=>data.goals.includes(g)).length;
+  const total=data.goals.length;
+  const percent=total?Math.round(done/total*100):0;
+  document.getElementById("goalsDoneCount").textContent=done+"/"+total;
+  document.getElementById("goalsPercent").textContent=percent+" %";
+  document.getElementById("goalsMeter").style.width=percent+"%";
+
+  if(!total) {
     el.innerHTML='<div class="empty">Aucun objectif pour le moment. Ajoute ton premier objectif.</div>';
     return;
   }
   el.innerHTML="";
   data.goals.forEach((goal,i)=>{
+    const isDone=goalsDoneList().includes(goal);
     const row=document.createElement("div");
-    row.className="goal-row";
-    row.innerHTML=`<span>${escapeHTML(goal)}</span><button class="mini-btn">SUPPRIMER</button>`;
-    row.querySelector("button").addEventListener("click",()=>{
-      data.goals.splice(i,1);save();renderGoals();
+    row.className="goal-row"+(isDone?" done":"");
+    row.innerHTML=`<input type="checkbox" class="check"${isDone?" checked":""} aria-label="Objectif atteint"><span class="goal-text">${escapeHTML(goal)}</span><button class="mini-btn" aria-label="Supprimer l'objectif">×</button>`;
+    row.querySelector("input").addEventListener("change",e=>{
+      const list=goalsDoneList();
+      if(e.target.checked) { if(!list.includes(goal)) list.push(goal); }
+      else data.goalsDone=list.filter(g=>g!==goal);
+      save();renderGoals();
+    });
+    row.querySelector("button").addEventListener("click",async ()=>{
+      if(!(await askConfirm("Supprimer l'objectif « "+goal+" » ?",{okLabel:"Supprimer",danger:true}))) return;
+      data.goals.splice(i,1);
+      data.goalsDone=goalsDoneList().filter(g=>g!==goal);
+      save();renderGoals();
     });
     el.appendChild(row);
   });
@@ -3175,17 +3399,53 @@ function renderGoals() {
 document.getElementById("addGoal").addEventListener("click",()=>{
   const input=document.getElementById("goalInput");
   const value=input.value.trim();
-  if(!value) return;
+  if(!value) { toast("Écris ton objectif avant de l'ajouter."); return; }
+  if(data.goals.includes(value)) { toast("Cet objectif existe déjà."); return; }
   data.goals.push(value);input.value="";save();renderGoals();
 });
+
+/* Gratitude */
+function gratitudeDates() {
+  return Object.keys(data.gratitude||{}).filter(d=>(data.gratitude[d]||"").trim()).sort();
+}
+function gratitudeStreak() {
+  const dates=new Set(gratitudeDates());
+  const today=localDate();
+  let d=dates.has(today)?today:addDays(today,-1);
+  let n=0;
+  while(dates.has(d)) { n++; d=addDays(d,-1); }
+  return n;
+}
 function renderGratitude() {
   const today=localDate();
   document.getElementById("gratitudeInput").value=data.gratitude[today]||"";
+  const dates=gratitudeDates();
+  document.getElementById("gratitudeTotal").textContent=dates.length;
+  document.getElementById("gratitudeStreak").textContent=gratitudeStreak();
+  const journal=document.getElementById("gratitudeJournal");
+  const recent=dates.slice().reverse().slice(0,15);
+  if(!recent.length) {
+    journal.innerHTML='<div class="empty">Ton journal est vide. Écris ta première gratitude ci-dessus.</div>';
+    return;
+  }
+  journal.innerHTML=recent.map(d=>`<div class="journal-entry"><time>${escapeHTML(parseDate(d).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}))}</time><p>${escapeHTML(data.gratitude[d])}</p></div>`).join("");
 }
 document.getElementById("saveGratitude").addEventListener("click",()=>{
-  data.gratitude[localDate()]=document.getElementById("gratitudeInput").value.trim();
+  const today=localDate();
+  const text=document.getElementById("gratitudeInput").value.trim();
+  data.gratitude[today]=text;
+  /* Une gratitude écrite coche l'habitude « Gratitude » de l'accueil */
+  let ticked=false;
+  if(text && getHabits().some(h=>h.id==="gratitude")) {
+    ensureDay(today);
+    if(!data.habits[today].gratitude) { data.habits[today].gratitude=true; ticked=true; }
+  }
   save();
-  document.getElementById("gratitudeSaved").textContent="Enregistré pour aujourd'hui.";
+  renderGratitude();
+  renderHome();
+  document.getElementById("gratitudeSaved").textContent=text
+    ?(ticked?"Enregistré. Ton habitude « Gratitude » est cochée.":"Enregistré pour aujourd'hui.")
+    :"Gratitude du jour effacée.";
 });
 
 /* ===== js/achievements.js ===== */
@@ -3370,7 +3630,10 @@ function renderAchievements() {
 
         const description=earned
           ? "Obtenu le "+parseDate(earned.unlockedAt).toLocaleDateString("fr-FR")
-          : progress.current+" / "+progress.target+" "+badge.unit;
+          : progress.current+" / "+progress.target+" "+(
+              ["time","months","years"].includes(badge.type)
+                ? (progress.target>1?"jours":"jour")
+                : badge.unit);
 
         item.innerHTML=`
           <div class="achievement-top">
@@ -3559,17 +3822,17 @@ function startEditHabit(id) {
   document.getElementById("habitName").focus();
 }
 
-function deleteHabit(id) {
+async function deleteHabit(id) {
   const list = getHabits();
   const habit = list.find(h => h.id === id);
   if (!habit) return;
 
   if (list.length <= 1) {
-    alert("Il faut garder au moins une habitude pour pouvoir valider ta journée.");
+    toast("Il faut garder au moins une habitude pour pouvoir valider ta journée.");
     return;
   }
 
-  if (!confirm("Supprimer « " + habit.name + " » ? Les journées déjà validées sont conservées.")) return;
+  if (!(await askConfirm("Supprimer « " + habit.name + " » ? Les journées déjà validées sont conservées.",{okLabel:"Supprimer",danger:true}))) return;
 
   updateSettings({ habits: list.filter(h => h.id !== id) });
   if (editingHabitId === id) resetHabitForm();
@@ -3583,7 +3846,7 @@ document.getElementById("saveHabit").addEventListener("click", () => {
   const group = document.getElementById("habitGroup").value;
 
   if (!name) {
-    alert("Donne un nom à ton habitude.");
+    toast("Donne un nom à ton habitude.");
     return;
   }
   if (!HABIT_GROUPS[group]) return;
@@ -3609,8 +3872,8 @@ document.getElementById("saveHabit").addEventListener("click", () => {
 
 document.getElementById("cancelHabit").addEventListener("click", resetHabitForm);
 
-document.getElementById("resetHabits").addEventListener("click", () => {
-  if (!confirm("Remettre la liste d'habitudes d'origine ? Tes habitudes personnalisées disparaîtront de la liste (l'historique est conservé).")) return;
+document.getElementById("resetHabits").addEventListener("click", async () => {
+  if (!(await askConfirm("Remettre la liste d'habitudes d'origine ? Tes habitudes personnalisées disparaîtront de la liste (l'historique est conservé).",{okLabel:"Remettre"}))) return;
   updateSettings({ habits: DEFAULT_HABITS.map(h => ({ ...h })) });
   resetHabitForm();
   renderSettings();
@@ -3670,12 +3933,12 @@ function startEditWeekly(id) {
   document.getElementById("weeklyName").focus();
 }
 
-function deleteWeekly(id) {
+async function deleteWeekly(id) {
   const list = getWeekly();
   const goal = list.find(g => g.id === id);
   if (!goal) return;
 
-  if (!confirm("Supprimer l'objectif « " + goal.name + " » ?")) return;
+  if (!(await askConfirm("Supprimer l'objectif « " + goal.name + " » ?",{okLabel:"Supprimer",danger:true}))) return;
 
   updateSettings({ weekly: list.filter(g => g.id !== id) });
   if (editingWeeklyId === id) resetWeeklyForm();
@@ -3689,7 +3952,7 @@ document.getElementById("saveWeekly").addEventListener("click", () => {
   const target = Math.min(7, Math.max(1, Math.round(Number(document.getElementById("weeklyTarget").value) || 1)));
 
   if (!name) {
-    alert("Donne un nom à ton objectif.");
+    toast("Donne un nom à ton objectif.");
     return;
   }
 
@@ -3752,7 +4015,7 @@ document.getElementById("importDataFile").addEventListener("change", e => {
   if (!file) return;
 
   const reader = new FileReader();
-  reader.onload = () => {
+  reader.onload = async () => {
     try {
       const imported = JSON.parse(reader.result);
       const valid = imported && typeof imported === "object" && !Array.isArray(imported)
@@ -3763,7 +4026,7 @@ document.getElementById("importDataFile").addEventListener("change", e => {
 
       if (!valid) throw new Error("format");
 
-      if (!confirm("Remplacer toutes les données actuelles par cette sauvegarde ?")) return;
+      if (!(await askConfirm("Remplacer toutes les données actuelles par cette sauvegarde ?",{okLabel:"Remplacer",danger:true}))) return;
 
       /* Copie de sécurité des données actuelles, au cas où */
       try {
@@ -3775,7 +4038,7 @@ document.getElementById("importDataFile").addEventListener("change", e => {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.assign(defaultData(), imported)));
       location.reload();
     } catch (err) {
-      alert("Ce fichier n'est pas une sauvegarde YEARS ARC valide.");
+      toast("Ce fichier n'est pas une sauvegarde YEARS ARC valide.");
     }
   };
   reader.readAsText(file);
