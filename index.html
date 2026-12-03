@@ -1340,6 +1340,105 @@ label {
   overflow-wrap: anywhere;
 }
 
+/* ---------- Animation de lancement ---------- */
+
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  background:
+    radial-gradient(380px 380px at 50% 44%, rgba(46, 107, 255, .26), transparent 70%),
+    var(--bg);
+  pointer-events: none;
+  animation: splashOut .5s ease 2.05s forwards;
+}
+
+.splash-dial {
+  position: relative;
+  width: min(74vw, 290px);
+  aspect-ratio: 1;
+}
+
+.splash-dial svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.splash .tick {
+  opacity: 0;
+  animation: tickIn .25s ease-out forwards;
+}
+
+.splash .tick.now {
+  animation: tickIn .25s ease-out forwards, nowPulse .8s ease 1.45s;
+}
+
+.splash-y path {
+  fill: none;
+  stroke: #eef3ff;
+  stroke-width: 20;
+  stroke-linecap: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.01;
+  animation: yDraw .42s cubic-bezier(.6, 0, .2, 1) forwards;
+}
+
+.splash-y {
+  filter: drop-shadow(0 0 12px rgba(46, 107, 255, .85));
+}
+
+.splash-y path:nth-child(1) { animation-delay: .5s; }
+.splash-y path:nth-child(2) { animation-delay: .72s; }
+.splash-y path:nth-child(3) { animation-delay: .94s; }
+
+.splash-brand {
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: .02em;
+  opacity: 0;
+  animation: fadeUp .5s ease 1.25s forwards;
+}
+
+.splash-day {
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: -10px;
+  opacity: 0;
+  animation: fadeUp .5s ease 1.45s forwards;
+}
+
+@keyframes tickIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes nowPulse {
+  0%, 100% { stroke-width: 3; }
+  45% { stroke-width: 9; }
+}
+
+@keyframes yDraw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes splashOut {
+  to { opacity: 0; transform: scale(1.06); visibility: hidden; }
+}
+
 /* ---------- Divers ---------- */
 
 hr {
@@ -1360,6 +1459,10 @@ hr {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .splash {
+    display: none !important;
+  }
+
   *, *::before, *::after {
     animation: none !important;
     transition: none !important;
@@ -1377,6 +1480,21 @@ hr {
 </head>
 
 <body>
+
+<!-- ANIMATION DE LANCEMENT -->
+<div class="splash" id="splash" aria-hidden="true">
+  <div class="splash-dial">
+    <svg viewBox="0 0 300 300"><g id="splashTicks"></g></svg>
+    <svg class="splash-y" viewBox="0 0 300 300">
+      <path pathLength="1" d="M121 117 L150 152"/>
+      <path pathLength="1" d="M179 117 L150 152"/>
+      <path pathLength="1" d="M150 152 V190"/>
+    </svg>
+  </div>
+  <div class="splash-brand">YEARS<span> ARC</span></div>
+  <div class="splash-day" id="splashDay"></div>
+</div>
+
 <div class="app">
 
 <header class="topbar">
@@ -1835,6 +1953,15 @@ hr {
       <button class="secondary full" style="margin-top:8px" id="importDataBtn">IMPORTER UNE SAUVEGARDE</button>
       <input type="file" id="importDataFile" accept="application/json,.json" style="display:none">
       <p class="muted small" id="backupMessage"></p>
+    </div>
+    <div class="card">
+      <h3>Son de lancement</h3>
+      <p class="muted small">Un petit son accompagne l'animation du début. Sur certains téléphones, il ne démarre qu'après ton premier toucher sur l'écran.</p>
+      <div class="habit-row" id="soundRow">
+        <span class="habit-name">Jouer le son au lancement</span>
+        <input type="checkbox" class="check" id="splashSoundToggle" aria-label="Jouer le son au lancement">
+      </div>
+      <button class="secondary full" style="margin-top:8px" id="previewSound">Écouter le son</button>
     </div>
   </div>
 </section>
@@ -3758,7 +3885,16 @@ function newId(prefix) {
 function renderSettings() {
   renderSettingsHabits();
   renderSettingsWeekly();
+  document.getElementById("splashSoundToggle").checked = launchSoundEnabled();
 }
+
+/* Son de lancement : activer / désactiver / écouter */
+rowToggle(document.getElementById("soundRow"));
+document.getElementById("splashSoundToggle").addEventListener("change", e => {
+  updateSettings({ splashSound: e.target.checked });
+  if (e.target.checked) previewLaunchSound();
+});
+document.getElementById("previewSound").addEventListener("click", () => previewLaunchSound());
 
 /* ---------- Habitudes quotidiennes ---------- */
 
@@ -4044,6 +4180,123 @@ document.getElementById("importDataFile").addEventListener("change", e => {
   reader.readAsText(file);
 });
 
+/* ===== js/splash.js ===== */
+
+/* YEARS ARC — Animation de lancement (le cadran se dessine, puis l'accueil apparaît).
+   Toute l'animation est en CSS : ce fichier prépare seulement les 365 traits. */
+function playSplash() {
+  const splash=document.getElementById("splash");
+  if(!splash) return;
+  const info=currentYearInfo(localDate());
+  const now=info.progress-1;
+  let html="";
+  for(let i=0;i<365;i++) {
+    const a=(i/365)*Math.PI*2-Math.PI/2;
+    const inner=i===now?112:126;
+    const x1=(150+inner*Math.cos(a)).toFixed(2), y1=(150+inner*Math.sin(a)).toFixed(2);
+    const x2=(150+140*Math.cos(a)).toFixed(2), y2=(150+140*Math.sin(a)).toFixed(2);
+    const cls=i<now?"tick on":i===now?"tick on now":"tick";
+    html+=`<line class="${cls}" style="animation-delay:${120+Math.round(i*2.6)}ms" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  }
+  document.getElementById("splashTicks").innerHTML=html;
+  document.getElementById("splashDay").textContent="Jour "+info.progress+" sur 365";
+  /* Une fois l'animation finie, on retire l'écran de lancement */
+  splash.addEventListener("animationend",e=>{ if(e.target===splash) splash.remove(); });
+  startLaunchSound(splash);
+}
+
+/* ---------- Son de lancement (fabriqué avec le navigateur, aucun fichier) ---------- */
+let launchCtx=null;
+
+function launchSoundEnabled() {
+  return !(data.settings && data.settings.splashSound===false);
+}
+
+/* Joue les notes du son. « from » = secondes déjà écoulées de l'animation. */
+function scheduleLaunchSound(ctx,from) {
+  const master=ctx.createGain();
+  master.gain.value=0.5;
+  const comp=ctx.createDynamicsCompressor();
+  master.connect(comp);comp.connect(ctx.destination);
+  const at=t=>ctx.currentTime+0.03+(t-from);
+
+  function tone(t,freq,type,peak,decay,attack=0.01,freqEnd) {
+    if(t<from) return;
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type=type;
+    o.frequency.setValueAtTime(freq,at(t));
+    if(freqEnd) o.frequency.exponentialRampToValueAtTime(freqEnd,at(t)+decay);
+    g.gain.setValueAtTime(0.0001,at(t));
+    g.gain.exponentialRampToValueAtTime(peak,at(t)+attack);
+    g.gain.exponentialRampToValueAtTime(0.0001,at(t)+decay);
+    o.connect(g);g.connect(master);
+    o.start(at(t));o.stop(at(t)+decay+0.05);
+  }
+
+  /* 1. Souffle montant pendant que le cadran se dessine */
+  if(from<=0.12) {
+    const len=Math.floor(ctx.sampleRate*1.2);
+    const buf=ctx.createBuffer(1,len,ctx.sampleRate);
+    const ch=buf.getChannelData(0);
+    for(let i=0;i<len;i++) ch[i]=Math.random()*2-1;
+    const src=ctx.createBufferSource();src.buffer=buf;
+    const bp=ctx.createBiquadFilter();bp.type="bandpass";bp.Q.value=1.4;
+    bp.frequency.setValueAtTime(300,at(0.12));
+    bp.frequency.exponentialRampToValueAtTime(3200,at(1.2));
+    const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,at(0.12));
+    g.gain.exponentialRampToValueAtTime(0.35,at(0.9));
+    g.gain.exponentialRampToValueAtTime(0.0001,at(1.3));
+    src.connect(bp);bp.connect(g);g.connect(master);
+    src.start(at(0.12));src.stop(at(1.32));
+  }
+  /* 2. Trois notes montantes quand le Y se trace */
+  tone(0.5,392,"triangle",0.22,0.45);
+  tone(0.72,523.25,"triangle",0.22,0.45);
+  tone(0.94,659.25,"triangle",0.24,0.55);
+  /* 3. Impact grave + accord quand le nom apparaît */
+  tone(1.25,90,"sine",0.7,0.7,0.01,38);
+  [220,329.63,440].forEach(f=>tone(1.25,f,"triangle",0.13,1.1,0.03));
+  /* 4. Petit éclat quand le jour actuel s'allume */
+  tone(1.45,1318.5,"sine",0.14,0.8);
+  tone(1.45,1760,"sine",0.07,0.6);
+}
+
+function getLaunchCtx() {
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC) return null;
+  if(!launchCtx) launchCtx=new AC();
+  return launchCtx;
+}
+
+/* Au lancement : on joue le son si le navigateur l'autorise.
+   Sinon (cas fréquent sur téléphone), il se joue au premier toucher pendant l'animation. */
+function startLaunchSound(splash) {
+  if(!launchSoundEnabled()) return;
+  try {
+    const ctx=getLaunchCtx();
+    if(!ctx) return;
+    const t0=performance.now();
+    if(ctx.state==="running") { scheduleLaunchSound(ctx,0);return; }
+    const onTouch=()=>{
+      if(!document.getElementById("splash")) return;
+      const elapsed=(performance.now()-t0)/1000;
+      if(elapsed>1.7) return;
+      ctx.resume().then(()=>scheduleLaunchSound(ctx,elapsed)).catch(()=>{});
+    };
+    document.addEventListener("pointerdown",onTouch,{once:true});
+  } catch(e) {}
+}
+
+/* Écoute depuis les réglages (un toucher de l'utilisateur autorise toujours le son) */
+function previewLaunchSound() {
+  try {
+    const ctx=getLaunchCtx();
+    if(!ctx) { toast("Ton navigateur ne peut pas jouer de son ici.");return; }
+    ctx.resume().then(()=>scheduleLaunchSound(ctx,0)).catch(()=>{});
+  } catch(e) {}
+}
+
 /* ===== js/main.js ===== */
 
 /* YEARS ARC — Navigation et démarrage de l'appli */
@@ -4086,6 +4339,7 @@ renderGratitude();
 renderSport();
 renderStats();
 restoreWorkout();
+playSplash();
 
 /* Demande au navigateur de ne pas effacer les données automatiquement */
 try {
