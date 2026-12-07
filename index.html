@@ -2721,6 +2721,149 @@ textarea {
   .snow { display: none; }
 }
 
+/* ----- Les 4 saisons : décor large, cadran au milieu ----- */
+.scene {
+  width: min(100vw, 480px);
+  height: auto;
+  aspect-ratio: 400 / 780;
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 74%, transparent 99%);
+  mask-image: linear-gradient(180deg, #000 0, #000 74%, transparent 99%);
+}
+
+@media (min-width: 520px) {
+  .scene {
+    -webkit-mask-image: linear-gradient(180deg, #000 0, #000 74%, transparent 99%), linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(180deg, #000 0, #000 74%, transparent 99%), linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+    mask-composite: intersect;
+  }
+}
+
+.hero-copy {
+  min-height: 0;
+  align-items: center;
+  padding-bottom: 6px;
+}
+
+.hero-quote {
+  align-self: flex-start;
+  max-width: 82%;
+}
+
+.hero-copy .dial {
+  width: min(100%, 300px);
+  margin: 18px auto 0;
+}
+
+.hero-copy .dial::before {
+  inset: 22%;
+  background: radial-gradient(circle, rgba(2, 5, 11, .62), rgba(2, 5, 11, .3) 55%, transparent 74%);
+}
+
+.hero-copy .dial svg {
+  filter: drop-shadow(0 0 6px rgba(0, 0, 0, .55));
+}
+
+.hero-copy .dial-ring {
+  stroke: rgba(255, 255, 255, .22);
+}
+
+.hero-copy .dial-ring.inner {
+  stroke: rgba(255, 255, 255, .26);
+}
+
+.hero-copy .tick {
+  stroke: var(--c, #8fb2ff);
+  stroke-opacity: .3;
+}
+
+.hero-copy .tick.on {
+  stroke-opacity: 1;
+  stroke: var(--c, #8fb2ff);
+  filter: drop-shadow(0 0 2px var(--c, #8fb2ff));
+}
+
+.hero-copy .tick.now {
+  stroke: #fff;
+}
+
+.hero-copy .dial-count {
+  filter: drop-shadow(0 3px 14px rgba(0, 0, 0, .75));
+}
+
+.hero-copy .dial-year,
+.hero-copy .dial-of {
+  color: #f1f4fb;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, .9);
+}
+
+.hero-copy .dial-dates {
+  margin-top: 10px;
+  color: #aeb4c4;
+  text-align: center;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, .9);
+}
+
+.pearls {
+  margin-top: 16px;
+  justify-content: center;
+}
+
+.pearl-caption,
+.hero-sub {
+  text-align: center;
+}
+
+.hero-sub {
+  margin-top: 4px;
+}
+
+/* particules des quatre saisons */
+.snow i.p-petal {
+  border-radius: 80% 20% 80% 20%;
+  filter: none;
+  animation-name: petalFall;
+}
+
+.snow i.p-leaf {
+  border-radius: 20% 80% 20% 80%;
+  filter: none;
+  animation-name: leafFall;
+}
+
+.snow i.p-spark {
+  background: #ffe9a0;
+  box-shadow: 0 0 8px 2px rgba(255, 215, 110, .8);
+  filter: none;
+  animation-name: sparkFloat;
+  animation-timing-function: ease-in-out;
+}
+
+@keyframes petalFall {
+  from { transform: translate3d(0, 0, 0) rotate(0); }
+  to { transform: translate3d(var(--dx, 10px), 600px, 0) rotate(320deg); }
+}
+
+@keyframes leafFall {
+  0% { transform: translate3d(0, 0, 0) rotate(0); }
+  50% { transform: translate3d(calc(var(--dx, 10px) * -1), 300px, 0) rotate(180deg); }
+  100% { transform: translate3d(var(--dx, 10px), 600px, 0) rotate(380deg); }
+}
+
+@keyframes sparkFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0; }
+  30%, 70% { opacity: .95; }
+  50% { transform: translate3d(var(--dx, 10px), -46px, 0); }
+}
+
+#validateDay {
+  margin-top: 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .splash {
     display: none !important;
@@ -2771,9 +2914,17 @@ textarea {
   <div class="scene" id="heroScene" aria-hidden="true"></div>
   <div class="hero-copy">
     <p class="hero-quote" id="heroQuote"></p>
+    <div class="dial">
+      <svg viewBox="0 0 300 300" aria-hidden="true"><circle class="dial-ring" cx="150" cy="150" r="106"/><circle class="dial-ring inner" cx="150" cy="150" r="98"/><g id="dialTicks"></g></svg>
+      <div class="dial-center">
+        <div class="dial-year" id="yearNumber">Année 1</div>
+        <div class="dial-count" id="dialCount">0</div>
+        <div class="dial-of" id="yearProgressText">sur 365 jours</div>
+      </div>
+    </div>
+    <div class="dial-dates muted small" id="yearDates"></div>
     <div class="pearls" id="weekPearls" role="img"></div>
     <div class="pearl-caption" id="weekCaption"></div>
-    <div class="hero-day" id="heroDay">Jour 1</div>
     <div class="hero-sub" id="heroSub"></div>
   </div>
 
@@ -2801,9 +2952,6 @@ textarea {
     <div id="machineHabits"></div>
   </div>
 
-  <button class="primary full big" id="validateDay">Valider ma journée</button>
-  <p class="muted small center" id="validationMessage"></p>
-
   <div class="panel flat">
     <div class="panel-head">
       <h3>Objectifs de la semaine</h3>
@@ -2811,18 +2959,8 @@ textarea {
     <div id="weeklyHabits"></div>
   </div>
 
-  <div class="panel year-card">
-    <div class="panel-head"><h3>L'année</h3></div>
-    <div class="dial">
-      <svg viewBox="0 0 300 300" aria-hidden="true"><circle class="dial-ring" cx="150" cy="150" r="106"/><circle class="dial-ring inner" cx="150" cy="150" r="98"/><g id="dialTicks"></g></svg>
-      <div class="dial-center">
-        <div class="dial-year" id="yearNumber">Année 1</div>
-        <div class="dial-count" id="dialCount">0</div>
-        <div class="dial-of" id="yearProgressText">sur 365 jours</div>
-      </div>
-    </div>
-    <div class="dial-dates muted small" id="yearDates"></div>
-  </div>
+  <button class="primary full big" id="validateDay">Valider ma journée</button>
+  <p class="muted small center" id="validationMessage"></p>
 
   <div class="duo-line">
     <span><strong>DUO</strong><span class="muted">Bientôt disponible</span></span>
@@ -3620,6 +3758,19 @@ function dialPoint(i,r) {
   const a=(i/365)*Math.PI*2-Math.PI/2;
   return [(DIAL_CX+r*Math.cos(a)).toFixed(2),(DIAL_CY+r*Math.sin(a)).toFixed(2)];
 }
+/* Couleur d'un jour de l'année : bleu glacé, vert-rose, doré, orange (fondu entre les saisons) */
+const SEASON_ANCHORS=[[15,[143,178,255]],[105,[120,230,170]],[196,[255,206,92]],[288,[255,128,64]],[380,[143,178,255]]];
+function seasonColor(date) {
+  const d=parseDate(date);
+  let n=Math.floor((d-new Date(d.getFullYear(),0,0))/DAY_MS);
+  if(n<15) n+=365;
+  for(let i=0;i<SEASON_ANCHORS.length-1;i++) {
+    const [d0,c0]=SEASON_ANCHORS[i],[d1,c1]=SEASON_ANCHORS[i+1];
+    if(n>=d0 && n<=d1) { const u=(n-d0)/(d1-d0); return c0.map((v,k)=>Math.round(v+(c1[k]-v)*u)); }
+  }
+  return SEASON_ANCHORS[0][1];
+}
+let dialColorsFor="";
 function buildDial() {
   const g=document.getElementById("dialTicks");
   if(g.childElementCount) return;
@@ -3627,14 +3778,22 @@ function buildDial() {
   for(let i=0;i<365;i++) {
     const [x1,y1]=dialPoint(i,DIAL_INNER);
     const [x2,y2]=dialPoint(i,DIAL_OUTER);
-    /* dégradé du bleu électrique vers un bleu clair, le long du cercle */
-    const u=i/364, c=[46+(143-46)*u,107+(178-107)*u,255].map(Math.round);
-    html+=`<line class="tick" style="--c:rgb(${c[0]},${c[1]},${c[2]})" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+    html+=`<line class="tick" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
   }
   g.innerHTML=html;
 }
-function paintDial(progress) {
+function colorDial(yearStart) {
+  if(dialColorsFor===yearStart) return;
+  dialColorsFor=yearStart;
+  const ticks=document.getElementById("dialTicks").children;
+  for(let i=0;i<365;i++) {
+    const c=seasonColor(addDays(yearStart,i));
+    ticks[i].style.setProperty("--c","rgb("+c.join(",")+")");
+  }
+}
+function paintDial(progress,yearStart) {
   buildDial();
+  colorDial(yearStart);
   const ticks=document.getElementById("dialTicks").children;
   const now=progress-1;
   for(let i=0;i<365;i++) {
@@ -3679,34 +3838,50 @@ function ridgePoints(rand,base,amp,rough,peaks) {
 }
 function ridgePath(pts,close) {
   let d="M"+pts.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" L");
-  return close?d+" L410 540 L-10 540 Z":d;
+  return close?d+" L410 800 L-10 800 Z":d;
 }
 function buildScene() {
   const el=document.getElementById("heroScene");
   if(!el || el.childElementCount) return;
   const rand=seededRandom(731);
+  const VW=400, VH=780;
+  /* Les quatre saisons côte à côte : hiver, printemps, été, automne */
+  const SKY=["#1b3358","#3a2c5c","#5a3b2a","#4d2020"];
+  const GLOW=[[50,"110,150,230",.5],[152,"255,150,205",.42],[262,"255,200,90",.6],[352,"255,110,50",.5]];
+  const ridgeCols={
+    far:["#2a4068","#2f6b62","#6b5a2c","#7a3a1f","#6a2a1c"],
+    mid:["#1a2a47","#1d4a44","#4a3d1c","#52281a","#481d14"],
+    near:["#0e1828","#12332f","#2e2812","#33180f","#2a120c"]
+  };
+  const TINT=["#eaf3ff","#ffd6ea","#fff0b0","#ffd0a0","#ffb98a"];
+  const grad=(id,cols,x1=0,x2=VW)=>`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="0" x2="${x2}" y2="0">${cols.map((c,i)=>`<stop offset="${(i/(cols.length-1)).toFixed(2)}" stop-color="${c}"/>`).join("")}</linearGradient>`;
+
   let stars="";
-  for(let i=0;i<70;i++) {
-    const x=rand()*400, y=rand()*250, r=.35+rand()*.85;
-    stars+=`<circle class="${rand()<.22?"twk":""}" style="animation-delay:${(rand()*5).toFixed(1)}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="#dbe7ff" opacity="${(.3+rand()*.6).toFixed(2)}"/>`;
+  for(let i=0;i<46;i++) {
+    const x=rand()*205, y=210+rand()*190, r=.35+rand()*.8;
+    stars+=`<circle class="${rand()<.25?"twk":""}" style="animation-delay:${(rand()*5).toFixed(1)}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="#dbe7ff" opacity="${(.3+rand()*.6).toFixed(2)}"/>`;
   }
   const layers=[
-    {base:314,amp:56,rough:.6,peaks:[[70,70,105],[198,96,125],[340,62,100]],top:"#8aa4d0",mid:"#13213a",bot:"#060a12",rim:.5,facets:.46},
-    {base:358,amp:40,rough:.58,peaks:[[22,52,95],[262,62,115],[392,46,80]],top:"#4a6590",mid:"#0c1628",bot:"#05080e",rim:.36,facets:.4},
-    {base:398,amp:30,rough:.54,peaks:[[150,28,90]],top:"#222f48",mid:"#070c15",bot:"#030406",rim:.16,facets:0}
+    {k:"far",base:480,amp:50,rough:.6,peaks:[[64,84,100],[196,112,125],[330,76,100]],rim:.55,facets:.42},
+    {k:"mid",base:528,amp:38,rough:.58,peaks:[[18,60,90],[262,74,110],[390,56,80]],rim:.34,facets:.38},
+    {k:"near",base:578,amp:28,rough:.54,peaks:[[140,24,90]],rim:.16,facets:0}
   ];
-  let ridges="";
+  let ridges="", trees="", defs=grad("gTint",TINT);
   layers.forEach((L,i)=>{
     const pts=ridgePoints(rand,L.base,L.amp,L.rough,L.peaks);
-    ridges+=`<defs><linearGradient id="rg${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${L.top}"/><stop offset=".13" stop-color="${L.mid}"/><stop offset="1" stop-color="${L.bot}"/></linearGradient></defs>`;
-    ridges+=`<path d="${ridgePath(pts,true)}" fill="url(#rg${i})"/>`;
-    /* facettes d'ombre côté opposé à la lune : donne du volume aux sommets */
+    const minY=Math.min(...pts.map(p=>p[1]));
+    defs+=grad("gR"+i,ridgeCols[L.k]);
+    defs+=`<linearGradient id="gD${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#02040a" stop-opacity="0"/><stop offset=".5" stop-color="#02040a" stop-opacity=".55"/><stop offset="1" stop-color="#02040a" stop-opacity=".92"/></linearGradient>`;
+    defs+=`<linearGradient id="gM${i}" gradientUnits="userSpaceOnUse" x1="0" y1="${minY.toFixed(0)}" x2="0" y2="${(minY+58).toFixed(0)}"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="mk${i}"><rect x="-10" y="0" width="420" height="${VH}" fill="url(#gM${i})"/></mask>`;
+    ridges+=`<path d="${ridgePath(pts,true)}" fill="url(#gR${i})"/>`;
+    ridges+=`<path d="${ridgePath(pts,true)}" fill="url(#gTint)" opacity="${[.72,.46,.1][i]}" mask="url(#mk${i})"/>`;
+    ridges+=`<path d="${ridgePath(pts,true)}" fill="url(#gD${i})"/>`;
     if(L.facets) {
-      for(let k=8;k<pts.length-8;k++) {
+      for(let k=13;k<pts.length-8;k++) {
         const y=pts[k][1];
         let peak=true;
         for(let j=-7;j<=7;j++) if(pts[k+j][1]<y) { peak=false; break; }
-        if(!peak || y>L.base-40) continue;
+        if(!peak || y>L.base-34) continue;
         const px=pts[k][0], a=pts[k-12], d=L.amp+60;
         let dd=`M${px.toFixed(1)} ${y.toFixed(1)}`;
         for(let j=1;j<=12;j++) dd+=` L${pts[k-j][0].toFixed(1)} ${pts[k-j][1].toFixed(1)}`;
@@ -3714,31 +3889,70 @@ function buildScene() {
         ridges+=`<path d="${dd}" fill="rgba(2,5,11,${L.facets})"/>`;
       }
     }
-    ridges+=`<path d="${ridgePath(pts,false)}" fill="none" stroke="rgba(214,230,255,${L.rim})" stroke-width="1" stroke-linejoin="round"/>`;
-    if(i<2) ridges+=`<ellipse class="fog f${i}" cx="${i?120:300}" cy="${L.base+60}" rx="230" ry="22" fill="rgba(150,180,230,${i?.08:.1})" filter="url(#blur14)"/>`;
+    ridges+=`<path d="${ridgePath(pts,false)}" fill="none" stroke="url(#gTint)" stroke-opacity="${L.rim}" stroke-width="1" stroke-linejoin="round"/>`;
+    /* forêt : sapins enneigés, cerisiers, feuillus verts, érables roux */
+    if(i>0) {
+      const step=i===1?10:6.4;
+      for(let x=4;x<VW;x+=step) {
+        const idx=Math.max(0,Math.min(pts.length-1,Math.round((x+10)/420*(pts.length-1))));
+        const y=pts[idx][1]+2;
+        let z=Math.floor((x+(rand()-.5)*34)/100); z=Math.max(0,Math.min(3,z));
+        const sc=i===1?.5:.85, h=(13+rand()*16)*sc;
+        const pick=a=>a[Math.floor(rand()*a.length)];
+        if(z===0) {
+          const c=pick(["#0d1a2e","#142640","#0b1526"]);
+          trees+=`<path d="M${x} ${y} l${-h*.3} 0 L${x} ${y-h} L${x+h*.3} ${y} Z" fill="${c}"/><path d="M${x} ${y-h} l${-h*.12} ${h*.3} l${h*.24} 0 Z" fill="#e6f0ff" opacity=".85"/>`;
+        } else if(z===1) {
+          const c=pick(["#ff9fcf","#ffc2dd","#7ee0a2","#ff8cc0"]);
+          trees+=`<circle cx="${x}" cy="${(y-h*.3).toFixed(1)}" r="${(h*.27).toFixed(1)}" fill="${c}"/>`;
+        } else if(z===2) {
+          const c=pick(["#2f9e57","#1f7a45","#46b86a","#2a8a4e"]);
+          trees+=`<path d="M${x} ${y} l${-h*.3} 0 L${x} ${y-h} L${x+h*.3} ${y} Z" fill="${c}"/>`;
+        } else {
+          const c=pick(["#e8672a","#c93a1f","#f2a93b","#a8321a"]);
+          trees+=`<circle cx="${x}" cy="${(y-h*.3).toFixed(1)}" r="${(h*.27).toFixed(1)}" fill="${c}"/>`;
+        }
+      }
+    }
+    if(i===0) ridges+=`<ellipse class="fog f0" cx="200" cy="${L.base+34}" rx="260" ry="18" fill="rgba(170,190,230,.1)" filter="url(#blur14)"/>`;
+    if(i===1) ridges+=`<g class="trees">${trees}</g>`, trees="";
   });
-  let snow="";
-  for(let i=0;i<34;i++) {
-    const size=1.5+rand()*2.6;
-    snow+=`<i style="left:${(rand()*100).toFixed(1)}%;width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;animation-duration:${(9+rand()*12).toFixed(1)}s;animation-delay:${(-rand()*20).toFixed(1)}s;--dx:${(rand()*40-20).toFixed(0)}px;opacity:${(.35+rand()*.5).toFixed(2)}"></i>`;
+  ridges+=`<g class="trees">${trees}</g>`;
+  const halos=GLOW.map(g=>`<ellipse cx="${g[0]}" cy="470" rx="125" ry="70" fill="rgba(${g[1]},${g[2]})" filter="url(#blur14)"/>`).join("");
+
+  /* particules : neige, pétales, lucioles, feuilles */
+  let parts="";
+  for(let i=0;i<46;i++) {
+    const xp=rand()*100, z=Math.min(3,Math.floor(xp/25));
+    const cls=["p-snow","p-petal","p-spark","p-leaf"][z];
+    const size=z===2?2+rand()*2.2:z===1?3+rand()*2.4:z===3?4+rand()*3:1.5+rand()*2.4;
+    const dur=z===2?(5+rand()*5):(9+rand()*12);
+    const top=z===2?(200+rand()*300):-10;
+    const hue=z===3?["#e8672a","#f2a93b","#c93a1f"][i%3]:z===1?["#ffb3d6","#ffd0e4"][i%2]:"";
+    parts+=`<i class="${cls}" style="left:${xp.toFixed(1)}%;top:${top.toFixed(0)}px;width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;animation-duration:${dur.toFixed(1)}s;animation-delay:${(-rand()*20).toFixed(1)}s;--dx:${(rand()*50-25).toFixed(0)}px;${hue?"background:"+hue+";":""}"></i>`;
   }
-  el.innerHTML=`<svg viewBox="0 0 400 540" preserveAspectRatio="xMidYMin slice" focusable="false">
+
+  el.innerHTML=`<svg viewBox="0 0 ${VW} ${VH}" preserveAspectRatio="xMidYMin slice" focusable="false">
     <defs>
-      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03050a"/><stop offset=".42" stop-color="#0a1426"/><stop offset=".7" stop-color="#16263f"/><stop offset="1" stop-color="#223858"/></linearGradient>
-      <radialGradient id="moonHalo"><stop offset="0" stop-color="#9fc0ff" stop-opacity=".5"/><stop offset=".45" stop-color="#6f95e6" stop-opacity=".14"/><stop offset="1" stop-color="#6f95e6" stop-opacity="0"/></radialGradient>
-      <radialGradient id="moonFace" cx=".4" cy=".35"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#dbe8ff"/><stop offset="1" stop-color="#a9c2ee"/></radialGradient>
-      <radialGradient id="aur" cx=".5" cy=".5"><stop offset="0" stop-color="#3ee0c2" stop-opacity=".34"/><stop offset="1" stop-color="#3ee0c2" stop-opacity="0"/></radialGradient>
+      ${grad("gSky",SKY,0,VW)}
+      <linearGradient id="skyFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03050a" stop-opacity="1"/><stop offset=".26" stop-color="#03050a" stop-opacity=".97"/><stop offset=".62" stop-color="#03050a" stop-opacity=".1"/></linearGradient>
+      <radialGradient id="moonHalo"><stop offset="0" stop-color="#9fc0ff" stop-opacity=".55"/><stop offset="1" stop-color="#6f95e6" stop-opacity="0"/></radialGradient>
+      <radialGradient id="moonFace" cx=".4" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#dbe8ff"/><stop offset="1" stop-color="#a9c2ee"/></radialGradient>
+      <radialGradient id="sunHalo"><stop offset="0" stop-color="#ffd877" stop-opacity=".85"/><stop offset=".4" stop-color="#ffb347" stop-opacity=".25"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient>
+      <radialGradient id="sunFace" cx=".4" cy=".35"><stop offset="0" stop-color="#fffbe3"/><stop offset=".6" stop-color="#ffe27a"/><stop offset="1" stop-color="#ffb347"/></radialGradient>
       <filter id="blur14" x="-30%" y="-300%" width="160%" height="700%"><feGaussianBlur stdDeviation="14"/></filter>
-      <filter id="blur3"><feGaussianBlur stdDeviation="3"/></filter>
+      ${defs}
     </defs>
-    <rect width="400" height="540" fill="url(#sky)"/>
-    <ellipse cx="110" cy="214" rx="190" ry="46" fill="url(#aur)" filter="url(#blur14)" class="aurora"/>
+    <rect width="${VW}" height="${VH}" fill="url(#gSky)"/>
+    <rect width="${VW}" height="${VH}" fill="url(#skyFade)"/>
+    ${halos}
     ${stars}
-    <circle cx="312" cy="176" r="96" fill="url(#moonHalo)"/>
-    <circle cx="312" cy="176" r="24" fill="url(#moonFace)"/>
-    <circle cx="304" cy="170" r="5" fill="#8aa5d6" opacity=".22"/><circle cx="320" cy="184" r="3.6" fill="#8aa5d6" opacity=".2"/><circle cx="318" cy="166" r="2.4" fill="#8aa5d6" opacity=".18"/>
+    <circle cx="34" cy="312" r="70" fill="url(#moonHalo)"/>
+    <circle cx="34" cy="312" r="13" fill="url(#moonFace)"/>
+    <circle cx="262" cy="428" r="92" fill="url(#sunHalo)"/>
+    <circle cx="262" cy="428" r="21" fill="url(#sunFace)"/>
     ${ridges}
-  </svg><div class="snow">${snow}</div>`;
+  </svg><div class="snow">${parts}</div>`;
 }
 
 /* ---------- Citation du jour, semaine en perles, « Jour N » ---------- */
@@ -3790,7 +4004,6 @@ function renderHero(today,info,habits,doneCount,validated) {
   const left=habits.length-doneCount;
   const tail=validated?"Journée pleine.":left>0?left+" habitude"+(left>1?"s":"")+" à cocher.":"Il ne reste qu'à valider.";
   document.getElementById("weekCaption").textContent=weekday+". "+full+" sur 7. "+tail;
-  document.getElementById("heroDay").innerHTML='<span>Jour</span> '+info.progress;
   const week=Math.min(52,Math.ceil(info.progress/7));
   document.getElementById("heroSub").textContent="Semaine "+week+" sur 52 de l'année "+info.year;
 }
@@ -3933,7 +4146,7 @@ function renderHome() {
   document.getElementById("dialCount").textContent=info.progress;
   document.getElementById("yearProgressText").textContent="sur 365 jours";
   document.getElementById("yearDates").textContent="Du "+parseDate(info.yearStart).toLocaleDateString("fr-FR")+" au "+parseDate(info.yearEnd).toLocaleDateString("fr-FR");
-  paintDial(info.progress);
+  paintDial(info.progress,info.yearStart);
   document.getElementById("totalDays").textContent=info.total;
   document.getElementById("streakDays").textContent=currentStreak();
   const warns=warningCount(today);
