@@ -3085,26 +3085,6 @@ html:not([data-mono]) .card:nth-of-type(4n+4) { --g: 255, 125, 64; }
   justify-content: space-between;
 }
 
-.ob-dots {
-  display: flex;
-  gap: 6px;
-}
-
-.ob-dots i {
-  width: 22px;
-  height: 4px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, .16);
-}
-
-.ob-dots i.done {
-  background: rgba(var(--acc2), .55);
-}
-
-.ob-dots i.on {
-  background: rgb(var(--acc));
-}
-
 .ob-nav {
   position: sticky;
   bottom: 0;
@@ -3293,6 +3273,13 @@ body.ob-open {
   margin-bottom: 18px;
 }
 
+.fold > input,
+.fold > textarea,
+.fold > select {
+  width: calc(100% - 36px);
+  box-sizing: border-box;
+}
+
 .fold[open] > summary {
   padding-bottom: 8px;
 }
@@ -3347,6 +3334,219 @@ body.ob-open {
   color: var(--muted);
 }
 
+/* Premier lancement : barre, champs, choix */
+.ob-bar {
+  height: 4px;
+  margin-top: 16px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, .12);
+  overflow: hidden;
+}
+
+.ob-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 4px;
+  background: rgb(var(--acc));
+  transition: width .3s;
+}
+
+.ob-skip {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  padding: 6px 2px;
+  cursor: pointer;
+}
+
+.ob-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 6px;
+}
+
+.ob-chip {
+  padding: 12px 16px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .04);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ob-chip.on {
+  border-color: rgb(var(--acc));
+  background: rgb(var(--acc));
+  color: var(--on-acc);
+}
+
+.ob-sub {
+  margin: 22px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ob-input {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  padding: 15px 16px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .05);
+  color: var(--text);
+  font: inherit;
+  font-size: 17px;
+  resize: none;
+}
+
+.ob-input:focus {
+  outline: 2px solid rgb(var(--acc));
+  outline-offset: 1px;
+}
+
+.ob-input:disabled {
+  opacity: .45;
+}
+
+.ob-label {
+  display: block;
+  margin-top: 20px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ob-note {
+  margin: 14px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.ob-account {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.ob-provider {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 15px 16px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .04);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  opacity: .7;
+  cursor: pointer;
+}
+
+.ob-provider em {
+  flex: none;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .1);
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.ob-tour {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: tour;
+}
+
+.ob-tour li {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 15px 15px 15px 56px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .04);
+  border: 1px solid rgba(255, 255, 255, .08);
+  counter-increment: tour;
+}
+
+.ob-tour li::before {
+  content: counter(tour);
+  position: absolute;
+  left: 15px;
+  top: 15px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgb(var(--acc));
+  color: var(--on-acc);
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.ob-tour span {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.ob-info {
+  margin-top: 14px;
+  padding: 15px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .04);
+  border: 1px solid rgba(255, 255, 255, .08);
+}
+
+.ob-info p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.ob-link {
+  display: inline-block;
+  margin-top: 16px;
+  color: rgb(var(--acc3));
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.notice-why {
+  margin-top: 8px;
+  font-family: "Newsreader", Georgia, serif;
+  font-style: italic;
+  font-size: 15px;
+  color: rgb(var(--acc3));
+}
+
+/* Lien en forme de bouton + bouton dangereux */
+.link-btn {
+  display: block;
+  box-sizing: border-box;
+  margin-top: 10px;
+  text-align: center;
+  text-decoration: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .splash {
     display: none !important;
@@ -3364,6 +3564,203 @@ body.ob-open {
     padding: calc(24px + env(safe-area-inset-top)) 24px calc(104px + env(safe-area-inset-bottom));
   }
 }
+
+/* ---------- Disposition de la navigation (Réglages > Style > Disposition) ----------
+   Le choix est posé sur <html data-layout="…">. « flottante » est la disposition par défaut :
+   elle n'a pas de règle ici, c'est le dock en verre défini plus haut. */
+
+/* Barre du bas : collée au bord */
+html[data-layout="classique"] .nav {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-width: none;
+  border-radius: 0;
+  border-width: 1px 0 0;
+  padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+  background: rgba(10, 12, 17, .94);
+  box-shadow: none;
+}
+html[data-layout="classique"] .app { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+html[data-layout="classique"] .toast { bottom: calc(82px + env(safe-area-inset-bottom)); }
+
+/* Icônes seules : dock plus fin */
+html[data-layout="compacte"] .nav {
+  max-width: 300px;
+  padding: 5px;
+  border-radius: 24px;
+}
+html[data-layout="compacte"] .nav button {
+  font-size: 0;
+  padding: 11px 2px;
+}
+html[data-layout="compacte"] .nav-icon { margin: 0 auto; }
+html[data-layout="compacte"] .app { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+html[data-layout="compacte"] .toast { bottom: calc(76px + env(safe-area-inset-bottom)); }
+
+/* En haut */
+html[data-layout="haut"] .nav {
+  top: calc(8px + env(safe-area-inset-top));
+  bottom: auto;
+}
+html[data-layout="haut"] .nav.nav-hidden { transform: translateY(-190%); }
+html[data-layout="haut"] .app {
+  padding-top: calc(82px + env(safe-area-inset-top));
+  padding-bottom: calc(28px + env(safe-area-inset-bottom));
+}
+html[data-layout="haut"] .toast { bottom: calc(24px + env(safe-area-inset-bottom)); }
+
+/* Colonnes sur le bord de l'écran */
+html[data-layout="droite"] .nav,
+html[data-layout="gauche"] .nav {
+  top: 0;
+  bottom: 0;
+  left: auto;
+  right: auto;
+  width: 58px;
+  max-width: none;
+  height: -webkit-fit-content;
+  height: fit-content;
+  margin: auto 0;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 4px;
+  padding: 8px 4px;
+  border-radius: 24px;
+}
+html[data-layout="droite"] .nav { right: 6px; }
+html[data-layout="gauche"] .nav { left: 6px; }
+html[data-layout="droite"] .nav.nav-hidden { transform: translateX(190%); }
+html[data-layout="gauche"] .nav.nav-hidden { transform: translateX(-190%); }
+html[data-layout="droite"] .nav button,
+html[data-layout="gauche"] .nav button {
+  flex: none;
+  width: 100%;
+  max-width: none;
+  padding: 9px 0 6px;
+  font-size: 9.5px;
+  letter-spacing: -.01em;
+}
+html[data-layout="droite"] .app { padding-right: calc(18px + 62px); padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+html[data-layout="gauche"] .app { padding-left: calc(18px + 62px); padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+html[data-layout="droite"] .toast,
+html[data-layout="gauche"] .toast { bottom: calc(28px + env(safe-area-inset-bottom)); }
+@media (min-width: 600px) {
+  html[data-layout="haut"] .app { padding-top: calc(90px + env(safe-area-inset-top)); }
+  html[data-layout="droite"] .app { padding-right: 24px; }
+  html[data-layout="gauche"] .app { padding-left: 24px; }
+}
+
+/* Petits schémas des choix de disposition */
+.lay-mock {
+  position: relative;
+  display: block;
+  width: 38px;
+  height: 46px;
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 255, 255, .35);
+  border-radius: 9px;
+}
+.lay-mock i {
+  position: absolute;
+  display: block;
+  background: rgb(var(--acc));
+  border-radius: 4px;
+}
+.lay-flottante i { left: 4px; right: 4px; bottom: 4px; height: 7px; border-radius: 5px; }
+.lay-classique i { left: 0; right: 0; bottom: 0; height: 8px; border-radius: 0; }
+.lay-compacte i { left: 10px; right: 10px; bottom: 4px; height: 5px; border-radius: 4px; }
+.lay-haut i { left: 4px; right: 4px; top: 4px; height: 7px; border-radius: 5px; }
+.lay-droite i { right: 3px; top: 9px; bottom: 9px; width: 6px; border-radius: 4px; }
+.lay-gauche i { left: 3px; top: 9px; bottom: 9px; width: 6px; border-radius: 4px; }
+.lay-default {
+  margin-left: 4px;
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+#layoutReset { margin-top: 14px; }
+.layout-tile .theme-swatch { background: rgba(255, 255, 255, .05); }
+#layoutReset { width: calc(100% - 36px); box-sizing: border-box; }
+html[data-layout="droite"] .stat span,
+html[data-layout="gauche"] .stat span { font-size: 10.5px; }
+
+/* ---------- Lisibilité par-dessus le décor ---------- */
+.tabs {
+  background: rgba(10, 12, 18, .62);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+.tab:not(.active) { color: #b4b9c8; }
+.page > h1 + p.muted {
+  color: #c6cad8;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .9), 0 0 14px rgba(0, 0, 0, .8);
+}
+#home .dial-dates {
+  color: #c6cad8;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .95), 0 0 12px rgba(0, 0, 0, .85);
+}
+
+/* ---------- Accueil plus compact : les habitudes arrivent plus tôt ---------- */
+#home .stat-row { margin: 12px 0 8px; gap: 8px; }
+#home .stat { padding: 9px 6px 8px; border-radius: 18px; }
+#home .stat strong { font-size: 22px; }
+#home .stat span { margin-top: 1px; font-size: 11px; }
+#home .habit-row,
+#home .weekly-row { padding-top: 8px; padding-bottom: 8px; margin-bottom: 8px; }
+
+/* Formulaires repliés dans les cartes */
+.fold > button.full { width: calc(100% - 36px); box-sizing: border-box; }
+.fold > .form-grid { margin-top: 4px; }
+
+/* ---------- Page « Politique de confidentialité » ---------- */
+.policy-page {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--bg);
+  color: var(--text, #e9ebf2);
+}
+.policy-page[hidden] { display: none; }
+.policy-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  background: rgba(8, 9, 13, .86);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--line);
+}
+.policy-back {
+  background: none;
+  border: 0;
+  padding: 8px 4px;
+  color: rgb(var(--acc3));
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.policy-body {
+  box-sizing: border-box;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 8px 20px calc(60px + env(safe-area-inset-bottom));
+  line-height: 1.6;
+}
+.policy-body h1 { margin: 16px 0 4px; font-size: 28px; line-height: 1.15; }
+.policy-body h2 { margin: 30px 0 6px; font-size: 18px; }
+.policy-body p, .policy-body li { color: #b9bdca; }
+.policy-body ul { padding-left: 20px; }
+.policy-body li { margin: 4px 0; }
+.policy-date { margin: 0 0 18px; color: #8d91a0; font-size: 14px; }
+.policy-todo { color: #ffd37a; }
+button.ob-link { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; cursor: pointer; }
+.policy-body h1, .policy-body h2 { text-transform: none; }
+.policy-body h1::first-letter, .policy-body h2::first-letter { text-transform: none; }
 </style>
 
 </head>
@@ -3421,8 +3818,6 @@ body.ob-open {
 
   <div id="noticeArea"></div>
 
-  <div class="today-card" id="todayWorkout"></div>
-
   <div class="panel flat">
     <div class="panel-head">
       <h3>Habitudes du jour</h3>
@@ -3443,6 +3838,8 @@ body.ob-open {
     </div>
     <div id="weeklyHabits"></div>
   </div>
+
+  <div class="today-card" id="todayWorkout"></div>
 
   <button class="primary full big" id="validateDay">Valider ma journée</button>
   <p class="muted small center" id="validationMessage"></p>
@@ -3467,14 +3864,17 @@ body.ob-open {
 
   <!-- SÉANCE : programme, choix du jour, chrono -->
   <div class="subpage active" id="sport-session">
-  <div class="card">
-    <h3>TON PROGRAMME</h3>
+  <details class="card fold" id="foldProgram">
+    <summary>
+      <span class="fold-text"><span class="fold-title">TON PROGRAMME</span><span class="fold-value" id="foldProgramValue"></span></span>
+      <span class="fold-chevron" aria-hidden="true"></span>
+    </summary>
     <div class="form-grid">
       <button class="secondary" id="fixedMode">PROGRAMME FIXE</button>
       <button class="secondary" id="freeMode">LIBRE CHAQUE SEMAINE</button>
     </div>
     <p class="muted small" id="sportModeText"></p>
-  </div>
+  </details>
   <div class="card">
     <h3>CHOISIS TON JOUR</h3>
     <div class="day-selector" id="sportDays"></div>
@@ -3853,7 +4253,7 @@ body.ob-open {
     <button class="tab active" data-sub="habits">HABITUDES</button>
     <button class="tab" data-sub="weekly">OBJECTIFS</button>
     <button class="tab" data-sub="design">STYLE</button>
-    <button class="tab" data-sub="backup">SAUVEGARDE</button>
+    <button class="tab" data-sub="backup">DONNÉES</button>
   </div>
 
   <!-- HABITUDES quotidiennes -->
@@ -3862,8 +4262,14 @@ body.ob-open {
       <h3>MES HABITUDES QUOTIDIENNES</h3>
       <p class="muted small">Ce sont les cases à cocher chaque jour sur l'accueil. Pour valider ta journée, il faut toutes les cocher.</p>
       <div id="settingsHabits"></div>
-      <hr>
-      <div class="group-label" id="habitFormTitle">AJOUTER UNE HABITUDE</div>
+      <button class="secondary full" style="margin-top:12px" id="resetHabits">REMETTRE LES HABITUDES D'ORIGINE</button>
+    </div>
+
+    <details class="card fold" id="foldHabitForm">
+      <summary>
+        <span class="fold-text"><span class="fold-title" id="habitFormTitle">AJOUTER UNE HABITUDE</span></span>
+        <span class="fold-chevron" aria-hidden="true"></span>
+      </summary>
       <div class="form-grid">
         <div>
           <label>Icône (emoji)</label>
@@ -3882,11 +4288,13 @@ body.ob-open {
       <input id="habitName" maxlength="40" placeholder="Ex : 2 litres d'eau">
       <button class="primary full" id="saveHabit">AJOUTER L'HABITUDE</button>
       <button class="secondary full" style="margin-top:7px;display:none" id="cancelHabit">ANNULER</button>
-      <button class="secondary full" style="margin-top:7px" id="resetHabits">REMETTRE LES HABITUDES D'ORIGINE</button>
-    </div>
+    </details>
 
-    <div class="card">
-      <h3>RAPPEL DU SOIR</h3>
+    <details class="card fold" id="foldReminder">
+      <summary>
+        <span class="fold-text"><span class="fold-title">RAPPEL DU SOIR</span><span class="fold-value" id="foldReminderValue"></span></span>
+        <span class="fold-chevron" aria-hidden="true"></span>
+      </summary>
       <p class="muted small">Si ta journée n'est pas validée à l'heure choisie, l'accueil te le rappelle dès que tu ouvres l'appli. Les notifications qui sonnent appli fermée arriveront avec la version App Store.</p>
       <div class="habit-row" id="reminderRow">
         <span class="habit-name">Me rappeler de valider ma journée</span>
@@ -3894,11 +4302,23 @@ body.ob-open {
       </div>
       <label for="reminderTime">Heure du rappel</label>
       <input type="time" id="reminderTime" value="20:00">
-    </div>
+    </details>
   </div>
 
   <!-- DESIGN de l'appli -->
   <div class="subpage" id="settings-design">
+    <details class="card fold" id="foldProfile">
+      <summary>
+        <span class="fold-text"><span class="fold-title">MON PROFIL</span><span class="fold-value" id="foldProfileValue"></span></span>
+        <span class="fold-chevron" aria-hidden="true"></span>
+      </summary>
+      <label for="profileName">Prénom</label>
+      <input type="text" id="profileName" maxlength="24" autocomplete="given-name" placeholder="Ton prénom">
+      <label for="profileWhy">Pourquoi tu as commencé</label>
+      <textarea id="profileWhy" rows="3" maxlength="160" placeholder="Une phrase que l'appli te rappelle les jours difficiles."></textarea>
+      <label>Objectifs</label>
+      <div id="profileGoals"></div>
+    </details>
     <details class="card fold" id="foldTone">
       <summary>
         <span class="fold-text"><span class="fold-title">COMMENT L'APPLI TE PARLE</span><span class="fold-value" id="foldToneValue"></span></span>
@@ -3923,6 +4343,15 @@ body.ob-open {
       </div>
       <p class="theme-note">Chaque design a son décor, son animation de lancement et son icône. Pour mettre l'icône du design sur l'écran d'accueil : 1) supprime l'appli de l'écran d'accueil, 2) rouvre-la dans Safari, 3) touche Partager puis « Sur l'écran d'accueil ».</p>
     </details>
+    <details class="card fold" id="foldLayout">
+      <summary>
+        <span class="fold-text"><span class="fold-title">DISPOSITION</span><span class="fold-value" id="foldLayoutValue"></span></span>
+        <span class="fold-chevron" aria-hidden="true"></span>
+      </summary>
+      <p class="muted small">Choisis où se place la navigation. Le changement est immédiat.</p>
+      <div class="theme-grid" id="layoutList"></div>
+      <button type="button" class="secondary full" id="layoutReset">Revenir à la disposition par défaut</button>
+    </details>
   </div>
 
   <!-- OBJECTIFS de la semaine -->
@@ -3931,8 +4360,13 @@ body.ob-open {
       <h3>OBJECTIFS DE LA SEMAINE</h3>
       <p class="muted small">Exemple : Salle 5 fois par semaine. Ils ne bloquent pas la validation de ta journée.</p>
       <div id="settingsWeekly"></div>
-      <hr>
-      <div class="group-label" id="weeklyFormTitle">AJOUTER UN OBJECTIF</div>
+    </div>
+
+    <details class="card fold" id="foldWeeklyForm">
+      <summary>
+        <span class="fold-text"><span class="fold-title" id="weeklyFormTitle">AJOUTER UN OBJECTIF</span></span>
+        <span class="fold-chevron" aria-hidden="true"></span>
+      </summary>
       <div class="form-grid">
         <div>
           <label>Icône (emoji)</label>
@@ -3947,7 +4381,7 @@ body.ob-open {
       <input id="weeklyName" maxlength="40" placeholder="Ex : Natation">
       <button class="primary full" id="saveWeekly">AJOUTER L'OBJECTIF</button>
       <button class="secondary full" style="margin-top:7px;display:none" id="cancelWeekly">ANNULER</button>
-    </div>
+    </details>
   </div>
 
   <!-- SAUVEGARDE -->
@@ -3969,16 +4403,35 @@ body.ob-open {
       </div>
       <button class="secondary full" style="margin-top:8px" id="previewSound">Écouter le son</button>
     </div>
+
+    <div class="card">
+      <h3>COMPTE</h3>
+      <p class="muted small">Tu n'as pas de compte : ton arc vit sur ce téléphone. La connexion (Apple, Google ou email) arrivera avec la version App Store, pour retrouver ton arc sur un autre téléphone. Tu n'auras rien à refaire.</p>
+    </div>
+    <div class="card">
+      <h3>CONFIDENTIALITÉ</h3>
+      <p class="muted small">Tes habitudes, séances, poids et mensurations sont enregistrés uniquement sur cet appareil. Il n'y a ni publicité, ni outil de mesure d'audience, ni revente de données. Les polices du texte sont chargées depuis Google Fonts.</p>
+      <button type="button" class="secondary full" id="openPolicy">LIRE LA POLITIQUE DE CONFIDENTIALITÉ</button>
+    </div>
+    <div class="card">
+      <h3>SANTÉ</h3>
+      <p class="muted small">YEARS ARC ne remplace pas un avis médical ni un coach diplômé. Si tu reprends le sport après une pause, ou si tu as un doute sur ta santé, demande conseil à un professionnel avant de commencer.</p>
+    </div>
+    <div class="card">
+      <h3>EFFACER MES DONNÉES</h3>
+      <p class="muted small">Supprime tout ce que l'appli a enregistré sur ce téléphone : habitudes, séances, badges, réglages. C'est définitif. Exporte d'abord une sauvegarde si tu veux pouvoir tout récupérer.</p>
+      <button class="secondary full danger" id="eraseData">EFFACER TOUTES MES DONNÉES</button>
+    </div>
   </div>
 </section>
 </div>
 
 <nav class="nav">
-  <button class="active" data-page="home"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></span>Accueil</button>
-  <button data-page="sport"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></span>Sport</button>
-  <button data-page="glow"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/><path d="M18.5 17v3M17 18.5h3"/></svg></span>Glow up</button>
-  <button data-page="stats"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-9"/></svg></span>Stats</button>
-  <button data-page="settings"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg></span>Réglages</button>
+  <button class="active" data-page="home" aria-label="Accueil"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></span>Accueil</button>
+  <button data-page="sport" aria-label="Sport"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></span>Sport</button>
+  <button data-page="glow" aria-label="Glow up"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/><path d="M18.5 17v3M17 18.5h3"/></svg></span>Glow up</button>
+  <button data-page="stats" aria-label="Stats"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-9"/></svg></span>Stats</button>
+  <button data-page="settings" aria-label="Réglages"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg></span>Réglages</button>
 </nav>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -4006,12 +4459,73 @@ body.ob-open {
   </div>
 </div>
 
+<!-- Politique de confidentialité : une page dans l'appli, au-dessus de tout -->
+<div class="policy-page" id="policyPage" hidden role="dialog" aria-modal="true" aria-labelledby="policyTitle">
+  <div class="policy-bar">
+    <button type="button" class="policy-back" id="policyBack">← Retour</button>
+  </div>
+  <div class="policy-body">
+    <h1 id="policyTitle">Politique de confidentialité</h1>
+    <p class="policy-date">YEARS ARC · dernière mise à jour : 9 décembre 2026</p>
+
+    <div class="ob-info">
+      <strong>En bref</strong>
+      <p>Tes données restent sur ton téléphone. YEARS ARC n'a pas de compte, pas de publicité, pas d'outil de mesure d'audience et ne revend rien.</p>
+    </div>
+
+    <h2>1. Qui est responsable</h2>
+    <p>YEARS ARC est édité par <span id="policyPublisher"></span>. Pour toute question sur tes données : <span id="policyEmail"></span>.</p>
+
+    <h2>2. Les données que tu saisis</h2>
+    <p>En utilisant l'appli, tu peux enregistrer :</p>
+    <ul>
+      <li>tes habitudes cochées, tes journées validées et tes objectifs ;</li>
+      <li>tes séances de sport, tes charges et tes répétitions ;</li>
+      <li>ton poids et tes mensurations (onglet Glow up) ;</li>
+      <li>tes notes de gratitude ;</li>
+      <li>ton prénom, ta phrase « pourquoi », tes objectifs, ton niveau et tes préférences (design, ton, rappel).</li>
+    </ul>
+    <p>Le poids et les mensurations sont des informations qui touchent à la santé. Tu choisis librement de les renseigner ou non.</p>
+
+    <h2>3. Où sont stockées tes données</h2>
+    <p>Uniquement sur ton appareil, dans l'espace de stockage de l'appli (stockage local du navigateur). Elles ne sont envoyées à aucun serveur de YEARS ARC, car il n'y en a pas pour l'instant. Si tu supprimes l'appli, vides les données du navigateur ou changes de téléphone sans exporter de sauvegarde, tes données sont perdues.</p>
+
+    <h2>4. Ce que l'appli ne fait pas</h2>
+    <ul>
+      <li>Pas de compte, pas d'identifiant publicitaire.</li>
+      <li>Pas de publicité, pas de traceur, pas d'outil de mesure d'audience.</li>
+      <li>Pas de revente ni de partage de tes données avec des tiers.</li>
+    </ul>
+
+    <h2>5. Les polices de caractères</h2>
+    <p>Pour afficher son texte, l'appli charge des polices depuis Google Fonts. Quand elles se chargent, Google reçoit l'adresse IP de ton appareil et des informations techniques standard (type d'appareil, navigateur). Aucune de tes données saisies n'est transmise. Après un premier chargement, les polices sont gardées sur ton appareil.</p>
+
+    <h2>6. Si un compte est ajouté plus tard</h2>
+    <p>Une connexion (Apple, Google ou e-mail) est prévue avec la version App Store. Avant son lancement, cette politique sera mise à jour pour indiquer quelles données sont envoyées, à quel prestataire, pour quelle durée, et comment supprimer ton compte. Tu en seras informé dans l'appli.</p>
+
+    <h2>7. Tes droits et tes choix</h2>
+    <ul>
+      <li><strong>Exporter</strong> tes données : Réglages > Données > Sauvegarde (fichier que tu peux garder ou réimporter).</li>
+      <li><strong>Effacer</strong> tes données : Réglages > Données > Effacer mes données.</li>
+      <li><strong>Corriger</strong> ton prénom, ta phrase ou tes habitudes : Réglages.</li>
+      <li>Pour toute demande (accès, rectification, effacement, portabilité), tu peux aussi écrire à l'adresse du paragraphe 1. Si tu es dans l'Union européenne, tu peux également saisir la CNIL (cnil.fr).</li>
+    </ul>
+
+    <h2>8. Santé</h2>
+    <p>YEARS ARC est un outil de suivi et de motivation. Il ne remplace pas l'avis d'un médecin ou d'un coach diplômé. Si tu reprends le sport après une pause, ou si tu as un doute sur ta santé, demande conseil à un professionnel avant de commencer.</p>
+
+    <h2>9. Changements</h2>
+    <p>Cette politique peut évoluer. La date de dernière mise à jour est indiquée en haut de la page, et tout changement important sera signalé dans l'appli.</p>
+  </div>
+</div>
+
 <div class="onboarding" id="onboarding" hidden role="dialog" aria-modal="true" aria-labelledby="obTitle">
   <div class="ob-inner">
     <div class="ob-top">
       <div class="ob-brand">YEARS<span> ARC</span></div>
-      <div class="ob-dots" id="obDots" aria-hidden="true"></div>
+      <button type="button" class="ob-skip" id="obSkip">Passer</button>
     </div>
+    <div class="ob-bar" aria-hidden="true"><i id="obBarFill"></i></div>
     <h2 id="obTitle"></h2>
     <p class="ob-lead" id="obLead"></p>
     <div id="obBody"></div>
@@ -4029,6 +4543,10 @@ body.ob-open {
 /* YEARS ARC — Constantes et réglages par défaut */
 
 /* Les données personnelles sont stockées uniquement sur cet appareil. */
+
+/* Politique de confidentialité : complète ces deux lignes (nom de l'éditeur et e-mail de contact). */
+const PUBLISHER_NAME = "";
+const PUBLISHER_EMAIL = "";
 
 const STORAGE_KEY = "yearsArcData_v1";
 const DAY_MS = 86400000;
@@ -4355,7 +4873,26 @@ function applyTheme() {
   applyThemeIcon(t);
 }
 
+/* ---------- Disposition : où se place la barre de navigation ---------- */
+const DEFAULT_LAYOUT = "flottante";
+const LAYOUTS = [
+  { id: "flottante", name: "Flottante",        desc: "Barre en verre au-dessus du bas de l'écran." },
+  { id: "classique", name: "Barre du bas",     desc: "Barre collée en bas, comme la plupart des applis." },
+  { id: "compacte",  name: "Icônes seules",    desc: "Barre flottante plus fine, sans texte : plus de place." },
+  { id: "haut",      name: "En haut",          desc: "Navigation sous l'heure, pouce libre en bas." },
+  { id: "droite",    name: "Colonne à droite", desc: "Boutons empilés sur le bord droit, pour le pouce droit." },
+  { id: "gauche",    name: "Colonne à gauche", desc: "Boutons empilés sur le bord gauche, pour le pouce gauche." }
+];
+function currentLayout() {
+  const id = data && data.settings && data.settings.layout;
+  return LAYOUTS.find(l => l.id === id) || LAYOUTS.find(l => l.id === DEFAULT_LAYOUT);
+}
+function applyLayout() {
+  document.documentElement.dataset.layout = currentLayout().id;
+}
+
 applyTheme();
+applyLayout();
 
 /* ===== js/tones.js ===== */
 
@@ -4637,10 +5174,20 @@ function currentTone() {
   return TONES.find(t => t.id === id) || TONES[0];
 }
 
-/* say("msgTodo", 7) → texte du ton choisi (appelle la fonction si le texte en est une) */
+/* Profil : prénom et phrase « pourquoi » */
+function profile() { return (data && data.settings && data.settings.profile) || {}; }
+
+/* say("msgTodo", 7) → texte du ton choisi (appelle la fonction si le texte en est une).
+   Pour quelques messages, le prénom est placé devant (sauf en ton « Sobre »). */
+const NAME_KEYS = ["tailDone", "msgDone", "msgReady", "reward", "workout"];
 function say(key, arg) {
   const v = currentTone().t[key];
-  return typeof v === "function" ? v(arg) : v;
+  let out = typeof v === "function" ? v(arg) : v;
+  const name = (profile().name || "").trim();
+  if (name && NAME_KEYS.includes(key) && currentTone().id !== "sec") {
+    out = name + ", " + out.charAt(0).toLowerCase() + out.slice(1);
+  }
+  return out;
 }
 
 /* Citation du jour : change chaque jour, propre au ton choisi */
@@ -4678,23 +5225,150 @@ function renderToneSettings() {
 
 /* ===== js/onboarding.js ===== */
 
-/* YEARS ARC — Premier lancement : 4 étapes (ton, design, habitudes, départ).
-   S'affiche tant qu'aucun ton n'a été choisi. Rien n'est enregistré avant la dernière étape. */
+/* YEARS ARC — Premier lancement en 12 écrans.
+   S'affiche tant qu'aucun ton n'a été choisi. Rien n'est enregistré avant le dernier bouton :
+   on peut revenir en arrière, et fermer l'appli ne laisse aucune donnée à moitié remplie. */
+
+const OB_GOALS = [
+  { id: "muscle",     label: "Prendre du muscle",        builder: "muscle" },
+  { id: "strength",   label: "Gagner en force",          builder: "strength" },
+  { id: "fat",        label: "Perdre du gras",           builder: "fat" },
+  { id: "endurance",  label: "Endurance et forme",       builder: "endurance" },
+  { id: "discipline", label: "Retrouver de la discipline", builder: "muscle" }
+];
+const OB_LEVELS = [{ id: 1, label: "Débutant" }, { id: 2, label: "Intermédiaire" }, { id: 3, label: "Confirmé" }];
+const OB_PLACES = [{ id: "gym", label: "Salle de sport" }, { id: "home", label: "Maison, avec matériel" }, { id: "body", label: "Poids du corps" }];
+
+function obChips(options, selected, group) {
+  return '<div class="ob-chips" data-group="' + group + '">' + options.map(o =>
+    `<button type="button" class="ob-chip${String(o.id) === String(selected) ? " on" : ""}" data-value="${o.id}" aria-pressed="${String(o.id) === String(selected)}">${o.label}</button>`
+  ).join("") + "</div>";
+}
+
+/* Objectifs choisis (plusieurs possibles). Anciennes données : un seul "goal". */
+function profileGoals() {
+  const p = (data && data.settings && data.settings.profile) || {};
+  const list = Array.isArray(p.goals) ? p.goals : (p.goal ? [p.goal] : []);
+  return list.filter(id => OB_GOALS.some(g => g.id === id));
+}
+function goalLabels(ids) {
+  return ids.map(id => (OB_GOALS.find(g => g.id === id) || {}).label).filter(Boolean).join(", ");
+}
+function builderGoalFor(ids) {
+  const first = OB_GOALS.find(g => g.id === ids[0]) || OB_GOALS[0];
+  return first.builder;
+}
+/* Puces à choix multiples : un clic ajoute ou retire. */
+function bindMulti(box, list, onChange) {
+  box.querySelectorAll(".ob-chip").forEach(btn => btn.addEventListener("click", () => {
+    const i = list.indexOf(btn.dataset.value);
+    if (i >= 0) list.splice(i, 1); else list.push(btn.dataset.value);
+    const on = list.includes(btn.dataset.value);
+    btn.classList.toggle("on", on);
+    btn.setAttribute("aria-pressed", on);
+    onChange();
+  }));
+}
 
 function showOnboardingIfNeeded() {
   const ob = document.getElementById("onboarding");
   if (!ob || (data.settings && data.settings.tone)) return;
 
   const choice = {
+    name: "",
+    goals: [],
+    level: 1,
+    place: "gym",
+    perWeek: 3,
     tone: null,
     theme: currentTheme().id,
-    habits: getHabits().map(h => h.id)
+    habits: getHabits().map(h => h.id),
+    reminderOn: true,
+    reminderTime: "20:00",
+    why: ""
   };
-  const original = currentTheme().id;
   const allHabits = DEFAULT_HABITS;
   let step = 0;
 
+  const bind = (body, group, fn) => {
+    const box = body.querySelector('[data-group="' + group + '"]');
+    box.querySelectorAll(".ob-chip").forEach(btn => btn.addEventListener("click", () => {
+      fn(btn.dataset.value);
+      box.querySelectorAll(".ob-chip").forEach(b => {
+        b.classList.toggle("on", b === btn);
+        b.setAttribute("aria-pressed", b === btn);
+      });
+      refresh();
+    }));
+  };
+
   const STEPS = [
+    /* 1 · Compte */
+    {
+      title: "Bienvenue",
+      lead: "365 jours pour devenir plus discipliné. Commence tout de suite, sans compte.",
+      next: "Continuer sans compte",
+      ready: () => true,
+      render(body) {
+        body.innerHTML = `
+          <div class="ob-account">
+            <button type="button" class="ob-provider" data-provider="apple"><span>Continuer avec Apple</span><em>Bientôt</em></button>
+            <button type="button" class="ob-provider" data-provider="google"><span>Continuer avec Google</span><em>Bientôt</em></button>
+            <button type="button" class="ob-provider" data-provider="email"><span>Créer un compte avec ton email</span><em>Bientôt</em></button>
+          </div>
+          <p class="ob-note" id="obAccountMsg" role="status">Pour l'instant, ton arc est sauvegardé sur ce téléphone. La connexion arrive avec la version App Store : elle te permettra de retrouver ton arc sur un nouveau téléphone, et de jouer en Duo.</p>`;
+        body.querySelectorAll(".ob-provider").forEach(btn => btn.addEventListener("click", () => {
+          document.getElementById("obAccountMsg").textContent =
+            "La connexion n'est pas encore disponible. Continue sans compte : tu pourras en créer un plus tard, sans rien perdre.";
+        }));
+      }
+    },
+    /* 2 · Prénom */
+    {
+      title: "Comment t'appelles-tu ?",
+      lead: "Ton prénom apparaîtra dans certains messages. Il reste sur ton téléphone.",
+      next: "Suivant",
+      skippable: true,
+      ready: () => choice.name.length > 0,
+      render(body) {
+        body.innerHTML = '<input type="text" id="obName" class="ob-input" maxlength="24" autocomplete="given-name" placeholder="Ton prénom" value="' + escapeHTML(choice.name) + '">';
+        const input = document.getElementById("obName");
+        input.addEventListener("input", () => { choice.name = input.value.trim(); refresh(); });
+      }
+    },
+    /* 3 · Objectif */
+    {
+      title: "Quels sont tes objectifs ?",
+      lead: "Choisis-en un ou plusieurs. Le premier que tu coches règle les séances proposées. Tu pourras changer plus tard.",
+      next: "Suivant",
+      ready: () => choice.goals.length > 0,
+      render(body) {
+        body.innerHTML = obChips(OB_GOALS, null, "goal");
+        body.querySelectorAll(".ob-chip").forEach(b => {
+          const on = choice.goals.includes(b.dataset.value);
+          b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
+        });
+        bindMulti(body.querySelector('[data-group="goal"]'), choice.goals, refresh);
+      }
+    },
+    /* 4 · Entraînement */
+    {
+      title: "Ton entraînement",
+      lead: "Pour te proposer des objectifs que tu peux tenir.",
+      next: "Suivant",
+      ready: () => true,
+      render(body) {
+        body.innerHTML = `
+          <h3 class="ob-sub">Ton niveau</h3>${obChips(OB_LEVELS, choice.level, "level")}
+          <h3 class="ob-sub">Où t'entraînes-tu ?</h3>${obChips(OB_PLACES, choice.place, "place")}
+          <h3 class="ob-sub">Séances par semaine</h3>${obChips([1, 2, 3, 4, 5, 6].map(n => ({ id: n, label: String(n) })), choice.perWeek, "perWeek")}
+          <p class="ob-note">Un objectif réaliste vaut mieux qu'un objectif ambitieux abandonné au bout de deux semaines.</p>`;
+        bind(body, "level", v => { choice.level = Number(v); });
+        bind(body, "place", v => { choice.place = v; });
+        bind(body, "perWeek", v => { choice.perWeek = Number(v); });
+      }
+    },
+    /* 5 · Ton */
     {
       title: "Comment veux-tu que l'appli te parle ?",
       lead: "Choisis le ton de tes citations et de tes messages. Tu pourras le changer dans Réglages.",
@@ -4712,6 +5386,7 @@ function showOnboardingIfNeeded() {
         }));
       }
     },
+    /* 6 · Design */
     {
       title: "Quel design te donne envie ?",
       lead: "Chaque design a son décor, son icône et son animation de lancement. Le changement est immédiat.",
@@ -4735,6 +5410,7 @@ function showOnboardingIfNeeded() {
         }));
       }
     },
+    /* 7 · Habitudes */
     {
       title: "Quelles habitudes veux-tu suivre ?",
       lead: "Chaque jour, tu dois toutes les cocher pour valider ta journée. Garde celles que tu peux tenir. Tu pourras en ajouter ou en retirer dans Réglages.",
@@ -4746,7 +5422,7 @@ function showOnboardingIfNeeded() {
             <span class="ob-habit-icon" aria-hidden="true">${h.icon}</span>
             <span class="ob-habit-name">${escapeHTML(h.name)}</span>
             <span class="ob-habit-check" aria-hidden="true"></span>
-          </button>`).join("") + '</div><p class="muted small" id="obHabitCount"></p>';
+          </button>`).join("") + '</div><p class="ob-note" id="obHabitCount"></p>';
         body.querySelectorAll(".ob-habit").forEach(btn => btn.addEventListener("click", () => {
           const id = btn.dataset.habitId;
           choice.habits = choice.habits.includes(id) ? choice.habits.filter(x => x !== id) : [...choice.habits, id];
@@ -4758,6 +5434,72 @@ function showOnboardingIfNeeded() {
         updateCount();
       }
     },
+    /* 8 · Rappel du soir */
+    {
+      title: "Un rappel pour ne pas oublier ?",
+      lead: "Si ta journée n'est pas validée à l'heure choisie, l'accueil te le rappelle quand tu ouvres l'appli. Les notifications qui sonnent appli fermée arriveront avec la version App Store.",
+      next: "Suivant",
+      ready: () => true,
+      render(body) {
+        body.innerHTML = `
+          ${obChips([{ id: "on", label: "Oui, me rappeler" }, { id: "off", label: "Non merci" }], choice.reminderOn ? "on" : "off", "reminder")}
+          <label class="ob-label" for="obTime">Heure du rappel</label>
+          <input type="time" id="obTime" class="ob-input" value="${choice.reminderTime}"${choice.reminderOn ? "" : " disabled"}>`;
+        const time = document.getElementById("obTime");
+        bind(body, "reminder", v => { choice.reminderOn = v === "on"; time.disabled = !choice.reminderOn; });
+        time.addEventListener("change", () => { if (time.value) choice.reminderTime = time.value; });
+      }
+    },
+    /* 9 · Pourquoi */
+    {
+      title: "Pourquoi commences-tu cet arc ?",
+      lead: "Écris une phrase. Les jours difficiles, l'appli te la rappellera.",
+      next: "Suivant",
+      skippable: true,
+      ready: () => true,
+      render(body) {
+        body.innerHTML = '<textarea id="obWhy" class="ob-input" rows="3" maxlength="160" placeholder="Ex. : Je veux me sentir fier de moi."></textarea>';
+        const area = document.getElementById("obWhy");
+        area.value = choice.why;
+        area.addEventListener("input", () => { choice.why = area.value.trim(); });
+      }
+    },
+    /* 10 · Tour de l'appli */
+    {
+      title: "Comment ça marche",
+      lead: "",
+      next: "Suivant",
+      ready: () => true,
+      render(body) {
+        body.innerHTML = `
+          <ol class="ob-tour">
+            <li><strong>Coche tes habitudes</strong><span>Chaque jour, sur l'accueil, une case par habitude.</span></li>
+            <li><strong>Valide ta journée</strong><span>Quand tout est coché, un bouton valide ta journée et remplit ton arc.</span></li>
+            <li><strong>365 jours, 2 oublis par mois</strong><span>Un jour oublié est un avertissement. Au 3e dans le mois, ta progression de l'année repart de zéro. Tes séances et tes badges restent.</span></li>
+          </ol>`;
+      }
+    },
+    /* 11 · Données et santé */
+    {
+      title: "Tes données et ta santé",
+      lead: "",
+      next: "J'ai compris",
+      ready: () => true,
+      render(body) {
+        body.innerHTML = `
+          <div class="ob-info">
+            <strong>Tes données restent chez toi</strong>
+            <p>Habitudes, séances, poids : tout est enregistré sur ce téléphone, pas sur un serveur. Tu peux les exporter ou les effacer à tout moment dans Réglages > Données.</p>
+          </div>
+          <div class="ob-info">
+            <strong>Ce n'est pas un avis médical</strong>
+            <p>YEARS ARC ne remplace pas un médecin ni un coach diplômé. Avant de reprendre le sport après une pause ou en cas de doute sur ta santé, demande conseil à un professionnel.</p>
+          </div>
+          <button type="button" class="ob-link" id="obPolicy">Lire la politique de confidentialité</button>`;
+        body.querySelector("#obPolicy").addEventListener("click", openPolicy);
+      }
+    },
+    /* 12 · Récapitulatif */
     {
       title: "Ton arc commence aujourd'hui",
       lead: "",
@@ -4767,15 +5509,18 @@ function showOnboardingIfNeeded() {
         const tone = TONES.find(t => t.id === choice.tone) || TONES[0];
         const theme = THEMES.find(t => t.id === choice.theme) || THEMES[0];
         const start = parseDate(localDate()).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
-        body.innerHTML = `
-          <div class="ob-recap">
-            <div><span>Départ</span><strong>${start}</strong></div>
-            <div><span>Ton</span><strong>${escapeHTML(tone.name)}</strong></div>
-            <div><span>Design</span><strong>${escapeHTML(theme.name)}</strong></div>
-            <div><span>Habitudes</span><strong>${choice.habits.length} par jour</strong></div>
-          </div>
-          <p class="ob-quote">« ${escapeHTML(tone.sample)} »</p>
-          <p class="muted small">365 jours. Tu as droit à 2 oublis par mois : le 3e remet ta progression de l'année à zéro. Tout se règle ensuite dans Réglages.</p>`;
+        const rows = [
+          ["Départ", start],
+          choice.name ? ["Prénom", choice.name] : null,
+          [choice.goals.length > 1 ? "Objectifs" : "Objectif", goalLabels(choice.goals)],
+          ["Entraînement", choice.perWeek + " séance" + (choice.perWeek > 1 ? "s" : "") + " par semaine"],
+          ["Ton", tone.name],
+          ["Design", theme.name],
+          ["Habitudes", choice.habits.length + " par jour"],
+          ["Rappel", choice.reminderOn ? "à " + choice.reminderTime.replace(":", "h") : "désactivé"]
+        ].filter(Boolean);
+        body.innerHTML = '<div class="ob-recap">' + rows.map(r => `<div><span>${r[0]}</span><strong>${escapeHTML(r[1])}</strong></div>`).join("") + "</div>" +
+          (choice.why ? `<p class="ob-quote">« ${escapeHTML(choice.why)} »</p>` : `<p class="ob-quote">« ${escapeHTML(tone.sample)} »</p>`);
       }
     }
   ];
@@ -4797,31 +5542,51 @@ function showOnboardingIfNeeded() {
     const lead = document.getElementById("obLead");
     lead.textContent = s.lead;
     lead.style.display = s.lead ? "" : "none";
-    document.getElementById("obDots").innerHTML = STEPS.map((_, i) => `<i class="${i === step ? "on" : i < step ? "done" : ""}"></i>`).join("");
-    const next = document.getElementById("obNext");
-    next.textContent = s.next;
+    document.getElementById("obBarFill").style.width = ((step + 1) / STEPS.length * 100) + "%";
+    document.getElementById("obNext").textContent = s.next;
     document.getElementById("obBack").style.visibility = step === 0 ? "hidden" : "";
+    document.getElementById("obSkip").style.visibility = s.skippable ? "" : "hidden";
     s.render(document.getElementById("obBody"));
     refresh();
     ob.scrollTop = 0;
   }
 
-  document.getElementById("obBack").onclick = () => { if (step > 0) { step--; show(); } };
-  document.getElementById("obNext").onclick = () => {
-    if (!STEPS[step].ready()) return;
-    if (step < STEPS.length - 1) { step++; show(); return; }
-    /* dernière étape : on enregistre tout */
-    const changes = { tone: choice.tone, theme: choice.theme };
-    const same = choice.habits.length === allHabits.length;
-    if (!same) changes.habits = allHabits.filter(h => choice.habits.includes(h.id)).map(h => ({ ...h }));
+  function finish() {
+    const changes = {
+      tone: choice.tone,
+      theme: choice.theme,
+      profile: { name: choice.name, why: choice.why, goals: choice.goals.slice(), goal: choice.goals[0] },
+      builder: { ...builder, goal: builderGoalFor(choice.goals), level: choice.level, place: choice.place },
+      reminder: { on: choice.reminderOn, time: choice.reminderTime },
+      weekly: getWeekly().map(w => (w.id === "gym" ? { ...w, target: choice.perWeek } : { ...w }))
+    };
+    if (choice.habits.length !== allHabits.length) {
+      changes.habits = allHabits.filter(h => choice.habits.includes(h.id)).map(h => ({ ...h }));
+    }
+    Object.assign(builder, changes.builder);
     updateSettings(changes);
     applyTheme();
     ob.hidden = true;
     document.body.classList.remove("ob-open");
     renderHome();
+    renderGoals();
     renderToneSettings();
     renderThemes();
     renderSettings();
+    renderLibrary();
+  }
+
+  document.getElementById("obBack").onclick = () => { if (step > 0) { step--; show(); } };
+  document.getElementById("obSkip").onclick = () => {
+    if (!STEPS[step].skippable) return;
+    if (step === 1) choice.name = "";
+    if (step === 8) choice.why = "";
+    step++; show();
+  };
+  document.getElementById("obNext").onclick = () => {
+    if (!STEPS[step].ready()) return;
+    if (step < STEPS.length - 1) { step++; show(); return; }
+    finish();
   };
 
   ob.hidden = false;
@@ -5599,7 +6364,9 @@ function renderNotice() {
       title=say("resetTitle");
       message=say("reset");
     }
-    area.innerHTML=`<div class="notice"><strong>${title}</strong><p>${message}</p></div>`;
+    const why=(profile().why||"").trim();
+    const whyHTML=why?`<p class="notice-why">Pourquoi tu as commencé : « ${escapeHTML(why)} »</p>`:"";
+    area.innerHTML=`<div class="notice"><strong>${title}</strong><p>${message}</p>${whyHTML}</div>`;
   } else if(count===0 && today.slice(8)==="01") {
     area.innerHTML=`<div class="notice"><strong>${say("monthTitle")}</strong><p>${say("month")}</p></div>`;
   }
@@ -5716,6 +6483,7 @@ function renderSport() {
   document.getElementById("sportModeText").textContent=data.sportMode==="fixed"
     ?"Ton programme se répète chaque semaine. Tu peux modifier chaque journée quand tu le souhaites."
     :"Chaque semaine est libre. Les séances enregistrées restent dans ton historique.";
+  document.getElementById("foldProgramValue").textContent=data.sportMode==="fixed"?"Programme fixe":"Libre chaque semaine";
   document.getElementById("fixedMode").classList.toggle("primary",data.sportMode==="fixed");
   document.getElementById("freeMode").classList.toggle("primary",data.sportMode==="free");
   const days=document.getElementById("sportDays");
@@ -8539,11 +9307,36 @@ function renderThemes() {
   }));
 }
 
+/* ---------- Disposition ---------- */
+function renderLayouts() {
+  const box = document.getElementById("layoutList");
+  const cur = currentLayout().id;
+  document.getElementById("foldLayoutValue").textContent = currentLayout().name;
+  box.innerHTML = LAYOUTS.map(l => `
+    <button type="button" class="theme-tile layout-tile${l.id === cur ? " active" : ""}" data-layout-id="${l.id}" aria-pressed="${l.id === cur}">
+      <span class="theme-swatch"><span class="lay-mock lay-${l.id}" aria-hidden="true"><i></i></span></span>
+      <span class="theme-name">${l.name}${l.id === DEFAULT_LAYOUT ? " <em class=\"lay-default\">par défaut</em>" : ""}</span>
+      <span class="theme-desc">${l.desc}</span>
+    </button>`).join("");
+  document.getElementById("layoutReset").disabled = cur === DEFAULT_LAYOUT;
+  box.querySelectorAll(".layout-tile").forEach(btn => btn.addEventListener("click", () => setLayout(btn.dataset.layoutId)));
+}
+function setLayout(id) {
+  updateSettings({ layout: id });
+  applyLayout();
+  renderLayouts();
+  window.scrollTo(0, 0);
+  toast("Disposition « " + currentLayout().name + " » appliquée.");
+}
+document.getElementById("layoutReset").addEventListener("click", () => setLayout(DEFAULT_LAYOUT));
+
 function renderSettings() {
   renderSettingsHabits();
   renderSettingsWeekly();
   renderThemes();
+  renderLayouts();
   renderToneSettings();
+  renderProfile();
   setupReminderSettings();
   document.getElementById("splashSoundToggle").checked = launchSoundEnabled();
 }
@@ -8601,6 +9394,7 @@ function resetHabitForm() {
   document.getElementById("habitFormTitle").textContent = "AJOUTER UNE HABITUDE";
   document.getElementById("saveHabit").textContent = "AJOUTER L'HABITUDE";
   document.getElementById("cancelHabit").style.display = "none";
+  document.getElementById("foldHabitForm").open = false;
 }
 
 function startEditHabit(id) {
@@ -8614,6 +9408,7 @@ function startEditHabit(id) {
   document.getElementById("habitFormTitle").textContent = "MODIFIER L'HABITUDE";
   document.getElementById("saveHabit").textContent = "ENREGISTRER LES CHANGEMENTS";
   document.getElementById("cancelHabit").style.display = "block";
+  document.getElementById("foldHabitForm").open = true;
   document.getElementById("habitFormTitle").scrollIntoView({ behavior: "smooth", block: "center" });
   document.getElementById("habitName").focus();
 }
@@ -8712,6 +9507,7 @@ function resetWeeklyForm() {
   document.getElementById("weeklyFormTitle").textContent = "AJOUTER UN OBJECTIF";
   document.getElementById("saveWeekly").textContent = "AJOUTER L'OBJECTIF";
   document.getElementById("cancelWeekly").style.display = "none";
+  document.getElementById("foldWeeklyForm").open = false;
 }
 
 function startEditWeekly(id) {
@@ -8725,6 +9521,7 @@ function startEditWeekly(id) {
   document.getElementById("weeklyFormTitle").textContent = "MODIFIER L'OBJECTIF";
   document.getElementById("saveWeekly").textContent = "ENREGISTRER LES CHANGEMENTS";
   document.getElementById("cancelWeekly").style.display = "block";
+  document.getElementById("foldWeeklyForm").open = true;
   document.getElementById("weeklyFormTitle").scrollIntoView({ behavior: "smooth", block: "center" });
   document.getElementById("weeklyName").focus();
 }
@@ -8856,17 +9653,84 @@ function setupReminderSettings() {
   toggle.checked = r.on;
   time.value = r.time;
   time.disabled = !r.on;
+  showReminderValue();
+}
+function showReminderValue() {
+  const r = reminderSettings();
+  document.getElementById("foldReminderValue").textContent = r.on ? "Activé · " + r.time.replace(":", "h") : "Désactivé";
 }
 rowToggle(document.getElementById("reminderRow"));
 document.getElementById("reminderToggle").addEventListener("change", e => {
   updateSettings({ reminder: { ...reminderSettings(), on: e.target.checked } });
   document.getElementById("reminderTime").disabled = !e.target.checked;
+  showReminderValue();
   renderNotice();
 });
 document.getElementById("reminderTime").addEventListener("change", e => {
   if (!e.target.value) return;
   updateSettings({ reminder: { ...reminderSettings(), time: e.target.value } });
+  showReminderValue();
   renderNotice();
+});
+
+
+/* ---------- Mon profil ---------- */
+const profileGoalsBox = document.getElementById("profileGoals");
+
+function renderProfile() {
+  const p = profile();
+  document.getElementById("profileName").value = p.name || "";
+  document.getElementById("profileWhy").value = p.why || "";
+  const goals = profileGoals();
+  profileGoalsBox.innerHTML = obChips(OB_GOALS, null, "goal");
+  profileGoalsBox.querySelectorAll(".ob-chip").forEach(b => {
+    const on = goals.includes(b.dataset.value);
+    b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
+  });
+  bindMulti(profileGoalsBox.firstElementChild, goals, () => {
+    if (!goals.length) { toast("Garde au moins un objectif."); renderProfile(); return; }
+    Object.assign(builder, { goal: builderGoalFor(goals) });
+    updateSettings({ builder: { ...builder } });
+    saveProfile({ goals: goals.slice(), goal: goals[0] });
+  });
+  document.getElementById("foldProfileValue").textContent = p.name ? p.name : "À compléter";
+}
+function saveProfile(changes) {
+  updateSettings({ profile: { ...profile(), ...changes } });
+  document.getElementById("foldProfileValue").textContent = profile().name || "À compléter";
+  renderHome();
+}
+document.getElementById("profileName").addEventListener("change", e => saveProfile({ name: e.target.value.trim() }));
+document.getElementById("profileWhy").addEventListener("change", e => saveProfile({ why: e.target.value.trim() }));
+
+/* ---------- Effacer mes données ---------- */
+document.getElementById("eraseData").addEventListener("click", async () => {
+  if (!(await askConfirm("Effacer toutes tes données de cet appareil ? Habitudes, séances, badges et réglages seront supprimés, sans retour possible.", { okLabel: "Tout effacer", danger: true }))) return;
+  if (!(await askConfirm("Dernière vérification : tout sera perdu, et l'appli repartira comme au premier lancement. Continuer ?", { okLabel: "Oui, effacer", danger: true }))) return;
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(STORAGE_KEY + "_corrupt_backup");
+  } catch (e) {}
+  location.reload();
+});
+
+/* ---------- Politique de confidentialité (page dans l'appli) ---------- */
+function openPolicy() {
+  const todo = txt => `<span class="policy-todo">[${txt}]</span>`;
+  document.getElementById("policyPublisher").innerHTML = PUBLISHER_NAME ? escapeHTML(PUBLISHER_NAME) : todo("nom de l'éditeur à compléter");
+  document.getElementById("policyEmail").innerHTML = PUBLISHER_EMAIL ? escapeHTML(PUBLISHER_EMAIL) : todo("e-mail de contact à compléter");
+  const page = document.getElementById("policyPage");
+  page.hidden = false;
+  page.scrollTop = 0;
+  document.getElementById("policyBack").focus();
+}
+function closePolicy() {
+  document.getElementById("policyPage").hidden = true;
+}
+document.getElementById("openPolicy").addEventListener("click", openPolicy);
+document.getElementById("policyBack").addEventListener("click", closePolicy);
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !document.getElementById("policyPage").hidden) closePolicy();
 });
 
 /* ===== js/splash.js ===== */
