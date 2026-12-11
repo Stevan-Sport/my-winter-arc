@@ -3761,6 +3761,14 @@ html[data-layout="gauche"] .stat span { font-size: 10.5px; }
 button.ob-link { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; cursor: pointer; }
 .policy-body h1, .policy-body h2 { text-transform: none; }
 .policy-body h1::first-letter, .policy-body h2::first-letter { text-transform: none; }
+
+/* ---------- Version « store » et polices ---------- */
+html[data-store="1"] .store-hide { display: none !important; }
+html:not([data-store="1"]) .store-only { display: none !important; }
+html[data-fonts="local"] .fonts-remote { display: none !important; }
+html:not([data-fonts="local"]) .fonts-local { display: none !important; }
+.policy-body { counter-reset: pol; }
+.policy-body h2::before { counter-increment: pol; content: counter(pol) ". "; }
 </style>
 
 </head>
@@ -3844,7 +3852,7 @@ button.ob-link { background: none; border: 0; padding: 0; font: inherit; font-we
   <button class="primary full big" id="validateDay">Valider ma journée</button>
   <p class="muted small center" id="validationMessage"></p>
 
-  <div class="duo-line">
+  <div class="duo-line store-hide">
     <span><strong>DUO</strong><span class="muted">Bientôt disponible</span></span>
     <span class="status-wait" id="myDuoStatus">Pas encore validé</span>
   </div>
@@ -4406,11 +4414,11 @@ button.ob-link { background: none; border: 0; padding: 0; font: inherit; font-we
 
     <div class="card">
       <h3>COMPTE</h3>
-      <p class="muted small">Tu n'as pas de compte : ton arc vit sur ce téléphone. La connexion (Apple, Google ou email) arrivera avec la version App Store, pour retrouver ton arc sur un autre téléphone. Tu n'auras rien à refaire.</p>
+      <p class="muted small">Tu n'as pas de compte : ton arc vit sur ce téléphone. <span class="store-hide">La connexion (Apple, Google ou email) arrivera avec la version App Store, pour retrouver ton arc sur un autre téléphone. Tu n'auras rien à refaire.</span><span class="store-only">Pense à exporter ta sauvegarde de temps en temps pour la retrouver sur un autre téléphone.</span></p>
     </div>
     <div class="card">
       <h3>CONFIDENTIALITÉ</h3>
-      <p class="muted small">Tes habitudes, séances, poids et mensurations sont enregistrés uniquement sur cet appareil. Il n'y a ni publicité, ni outil de mesure d'audience, ni revente de données. Les polices du texte sont chargées depuis Google Fonts.</p>
+      <p class="muted small">Tes habitudes, séances, poids et mensurations sont enregistrés uniquement sur cet appareil. Il n'y a ni publicité, ni outil de mesure d'audience, ni revente de données. <span class="fonts-remote">Les polices du texte sont chargées depuis Google Fonts.</span><span class="fonts-local">Les polices du texte sont embarquées dans l'appli.</span></p>
       <button type="button" class="secondary full" id="openPolicy">LIRE LA POLITIQUE DE CONFIDENTIALITÉ</button>
     </div>
     <div class="card">
@@ -4466,17 +4474,17 @@ button.ob-link { background: none; border: 0; padding: 0; font: inherit; font-we
   </div>
   <div class="policy-body">
     <h1 id="policyTitle">Politique de confidentialité</h1>
-    <p class="policy-date">YEARS ARC · dernière mise à jour : 9 décembre 2026</p>
+    <p class="policy-date">YEARS ARC · dernière mise à jour : 10 décembre 2026</p>
 
     <div class="ob-info">
       <strong>En bref</strong>
       <p>Tes données restent sur ton téléphone. YEARS ARC n'a pas de compte, pas de publicité, pas d'outil de mesure d'audience et ne revend rien.</p>
     </div>
 
-    <h2>1. Qui est responsable</h2>
+    <h2>Qui est responsable</h2>
     <p>YEARS ARC est édité par <span id="policyPublisher"></span>. Pour toute question sur tes données : <span id="policyEmail"></span>.</p>
 
-    <h2>2. Les données que tu saisis</h2>
+    <h2>Les données que tu saisis</h2>
     <p>En utilisant l'appli, tu peux enregistrer :</p>
     <ul>
       <li>tes habitudes cochées, tes journées validées et tes objectifs ;</li>
@@ -4487,23 +4495,24 @@ button.ob-link { background: none; border: 0; padding: 0; font: inherit; font-we
     </ul>
     <p>Le poids et les mensurations sont des informations qui touchent à la santé. Tu choisis librement de les renseigner ou non.</p>
 
-    <h2>3. Où sont stockées tes données</h2>
-    <p>Uniquement sur ton appareil, dans l'espace de stockage de l'appli (stockage local du navigateur). Elles ne sont envoyées à aucun serveur de YEARS ARC, car il n'y en a pas pour l'instant. Si tu supprimes l'appli, vides les données du navigateur ou changes de téléphone sans exporter de sauvegarde, tes données sont perdues.</p>
+    <h2>Où sont stockées tes données</h2>
+    <p>Uniquement sur ton appareil, dans l'espace de stockage de l'appli (stockage local du navigateur). Elles ne sont envoyées à aucun serveur de YEARS ARC, car il n'y en a pas pour l'instant. Si tu supprimes l'appli, vides les données du navigateur ou changes de téléphone sans exporter de sauvegarde, tes données sont perdues. Le rappel du soir est une notification programmée sur ton téléphone : aucun message n'est envoyé depuis un serveur.</p>
 
-    <h2>4. Ce que l'appli ne fait pas</h2>
+    <h2>Ce que l'appli ne fait pas</h2>
     <ul>
       <li>Pas de compte, pas d'identifiant publicitaire.</li>
       <li>Pas de publicité, pas de traceur, pas d'outil de mesure d'audience.</li>
       <li>Pas de revente ni de partage de tes données avec des tiers.</li>
     </ul>
 
-    <h2>5. Les polices de caractères</h2>
-    <p>Pour afficher son texte, l'appli charge des polices depuis Google Fonts. Quand elles se chargent, Google reçoit l'adresse IP de ton appareil et des informations techniques standard (type d'appareil, navigateur). Aucune de tes données saisies n'est transmise. Après un premier chargement, les polices sont gardées sur ton appareil.</p>
+    <h2>Les polices de caractères</h2>
+    <p class="fonts-local">Les polices de caractères sont embarquées dans l'appli : aucune connexion à un service extérieur n'est nécessaire pour afficher le texte.</p>
+    <p class="fonts-remote">Pour afficher son texte, l'appli charge des polices depuis Google Fonts. Quand elles se chargent, Google reçoit l'adresse IP de ton appareil et des informations techniques standard (type d'appareil, navigateur). Aucune de tes données saisies n'est transmise. Après un premier chargement, les polices sont gardées sur ton appareil.</p>
 
-    <h2>6. Si un compte est ajouté plus tard</h2>
-    <p>Une connexion (Apple, Google ou e-mail) est prévue avec la version App Store. Avant son lancement, cette politique sera mise à jour pour indiquer quelles données sont envoyées, à quel prestataire, pour quelle durée, et comment supprimer ton compte. Tu en seras informé dans l'appli.</p>
+    <h2 class="store-hide">Si un compte est ajouté plus tard</h2>
+    <p class="store-hide">Une connexion (Apple, Google ou e-mail) est prévue avec la version App Store. Avant son lancement, cette politique sera mise à jour pour indiquer quelles données sont envoyées, à quel prestataire, pour quelle durée, et comment supprimer ton compte. Tu en seras informé dans l'appli.</p>
 
-    <h2>7. Tes droits et tes choix</h2>
+    <h2>Tes droits et tes choix</h2>
     <ul>
       <li><strong>Exporter</strong> tes données : Réglages > Données > Sauvegarde (fichier que tu peux garder ou réimporter).</li>
       <li><strong>Effacer</strong> tes données : Réglages > Données > Effacer mes données.</li>
@@ -4511,10 +4520,10 @@ button.ob-link { background: none; border: 0; padding: 0; font: inherit; font-we
       <li>Pour toute demande (accès, rectification, effacement, portabilité), tu peux aussi écrire à l'adresse du paragraphe 1. Si tu es dans l'Union européenne, tu peux également saisir la CNIL (cnil.fr).</li>
     </ul>
 
-    <h2>8. Santé</h2>
+    <h2>Santé</h2>
     <p>YEARS ARC est un outil de suivi et de motivation. Il ne remplace pas l'avis d'un médecin ou d'un coach diplômé. Si tu reprends le sport après une pause, ou si tu as un doute sur ta santé, demande conseil à un professionnel avant de commencer.</p>
 
-    <h2>9. Changements</h2>
+    <h2>Changements</h2>
     <p>Cette politique peut évoluer. La date de dernière mise à jour est indiquée en haut de la page, et tout changement important sera signalé dans l'appli.</p>
   </div>
 </div>
@@ -4545,8 +4554,17 @@ button.ob-link { background: none; border: 0; padding: 0; font: inherit; font-we
 /* Les données personnelles sont stockées uniquement sur cet appareil. */
 
 /* Politique de confidentialité : complète ces deux lignes (nom de l'éditeur et e-mail de contact). */
-const PUBLISHER_NAME = "";
-const PUBLISHER_EMAIL = "";
+const PUBLISHER_NAME = "Stevan Petel-Quelen";
+const PUBLISHER_EMAIL = "stevan.quelen03@gmail.com";
+
+/* Version pour les stores (App Store, Google Play) :
+   true  = on cache ce qui n'existe pas encore (boutons de connexion, ligne Duo, textes « bientôt »).
+   false = version actuelle, avec les annonces. */
+const STORE_BUILD = false;
+/* Passe automatiquement à true quand les polices sont embarquées dans le fichier (voir PUBLICATION.md). */
+const FONTS_LOCAL = false;
+document.documentElement.dataset.store = STORE_BUILD ? "1" : "0";
+document.documentElement.dataset.fonts = FONTS_LOCAL ? "local" : "remote";
 
 const STORAGE_KEY = "yearsArcData_v1";
 const DAY_MS = 86400000;
@@ -5306,10 +5324,14 @@ function showOnboardingIfNeeded() {
     /* 1 · Compte */
     {
       title: "Bienvenue",
-      lead: "365 jours pour devenir plus discipliné. Commence tout de suite, sans compte.",
-      next: "Continuer sans compte",
+      lead: STORE_BUILD ? "365 jours pour devenir plus discipliné. Tout reste sur ton téléphone." : "365 jours pour devenir plus discipliné. Commence tout de suite, sans compte.",
+      next: STORE_BUILD ? "Commencer" : "Continuer sans compte",
       ready: () => true,
       render(body) {
+        if (STORE_BUILD) {
+          body.innerHTML = `<p class="ob-note">Tes habitudes, tes séances et tes mensurations sont enregistrées sur ce téléphone, sans compte. Tu peux les exporter ou les effacer à tout moment dans Réglages > Données.</p>`;
+          return;
+        }
         body.innerHTML = `
           <div class="ob-account">
             <button type="button" class="ob-provider" data-provider="apple"><span>Continuer avec Apple</span><em>Bientôt</em></button>
