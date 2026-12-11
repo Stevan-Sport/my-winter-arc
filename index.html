@@ -3769,6 +3769,34 @@ html[data-fonts="local"] .fonts-remote { display: none !important; }
 html:not([data-fonts="local"]) .fonts-local { display: none !important; }
 .policy-body { counter-reset: pol; }
 .policy-body h2::before { counter-increment: pol; content: counter(pol) ". "; }
+
+/* ---------- Conseil du jour, propre à l'objectif ---------- */
+.goal-tip {
+  margin: 12px 0;
+  padding: 12px 16px 13px;
+  border: 1px solid rgba(var(--acc2), .3);
+  border-left: 4px solid rgb(var(--acc));
+  border-radius: 20px;
+  background: rgba(var(--acc2), .07);
+}
+.goal-tip[hidden] { display: none; }
+.goal-tip strong { font-size: 13px; color: rgb(var(--acc3)); }
+.goal-tip p { margin: 4px 0 0; font-size: 14px; line-height: 1.45; }
+
+/* ---------- Les trois modes ---------- */
+.intense-only { display: none; }
+html[data-mode="intense"] .intense-only { display: block; }
+.intense-only .stat-row { margin: 8px 0 0; }
+
+/* Léger : moins de choses à l'écran */
+html[data-mode="leger"] #home .stat-row { grid-template-columns: 1fr; }
+html[data-mode="leger"] #home .stat-row .stat:not(:first-child),
+html[data-mode="leger"] #home #yearDates,
+html[data-mode="leger"] #home .group-label,
+html[data-mode="leger"] #home #weeklyPanel,
+html[data-mode="leger"] #home .duo-line,
+html[data-mode="leger"] #goalTip,
+html[data-mode="leger"] .nav button[data-page="glow"] { display: none !important; }
 </style>
 
 </head>
@@ -3825,6 +3853,7 @@ html:not([data-fonts="local"]) .fonts-local { display: none !important; }
   </div>
 
   <div id="noticeArea"></div>
+  <div class="goal-tip" id="goalTip" hidden></div>
 
   <div class="panel flat">
     <div class="panel-head">
@@ -3840,17 +3869,28 @@ html:not([data-fonts="local"]) .fonts-local { display: none !important; }
     <div id="machineHabits"></div>
   </div>
 
-  <div class="panel flat">
+  <div class="panel flat" id="weeklyPanel">
     <div class="panel-head">
       <h3>Objectifs de la semaine</h3>
     </div>
     <div id="weeklyHabits"></div>
   </div>
 
-  <div class="today-card" id="todayWorkout"></div>
+  <div class="panel flat intense-only" id="intenseCard">
+    <div class="panel-head">
+      <h3>Bilan du mois</h3>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><strong id="intenseValidated">0</strong><span>Jours validés</span></div>
+      <div class="stat"><strong id="intenseMissed">0</strong><span>Jours manqués</span></div>
+      <div class="stat"><strong id="intenseRate">0 %</strong><span>Sur 30 jours</span></div>
+    </div>
+  </div>
 
   <button class="primary full big" id="validateDay">Valider ma journée</button>
   <p class="muted small center" id="validationMessage"></p>
+
+  <div class="today-card" id="todayWorkout"></div>
 
   <div class="duo-line store-hide">
     <span><strong>DUO</strong><span class="muted">Bientôt disponible</span></span>
@@ -4210,7 +4250,7 @@ html:not([data-fonts="local"]) .fonts-local { display: none !important; }
       <hr>
       <div class="eyebrow">AVERTISSEMENTS CE MOIS-CI</div>
       <div class="total-number" id="warningCount">0 / 2</div>
-      <p class="muted small">Au troisième jour manqué dans le mois, ta progression annuelle actuelle repart de zéro. Tes jours cumulés sont conservés.</p>
+      <p class="muted small" id="warningRule">Au troisième jour manqué dans le mois, ta progression annuelle actuelle repart de zéro. Tes jours cumulés sont conservés.</p>
     </div>
     <div class="card">
       <h3>TES ANNÉES YEARS ARC</h3>
@@ -4326,6 +4366,16 @@ html:not([data-fonts="local"]) .fonts-local { display: none !important; }
       <textarea id="profileWhy" rows="3" maxlength="160" placeholder="Une phrase que l'appli te rappelle les jours difficiles."></textarea>
       <label>Objectifs</label>
       <div id="profileGoals"></div>
+      <label>Où t'entraînes-tu ?</label>
+      <div id="profilePlaces"></div>
+    </details>
+    <details class="card fold" id="foldMode">
+      <summary>
+        <span class="fold-text"><span class="fold-title">MODE DE L'APPLI</span><span class="fold-value" id="foldModeValue"></span></span>
+        <span class="fold-chevron" aria-hidden="true"></span>
+      </summary>
+      <p class="muted small">Léger, équilibré ou intense : ce que tu vois à l'écran et la sévérité des avertissements. Le changement est immédiat.</p>
+      <div class="tone-list" id="modeList"></div>
     </details>
     <details class="card fold" id="foldTone">
       <summary>
@@ -5241,6 +5291,189 @@ function renderToneSettings() {
   }));
 }
 
+/* ===== js/modes.js ===== */
+
+/* YEARS ARC — Modes de l'appli (Léger / Équilibré / Intense) et plans par objectif.
+   Le mode change ce qu'on voit à l'écran et la sévérité de la règle des avertissements.
+   Les objectifs choisis changent les habitudes proposées, les objectifs de la semaine et le conseil du jour. */
+
+const MODES = [
+  { id: "leger",     icon: "🌿", name: "Léger",     warnings: 3,
+    desc: "Moins de choses à l'écran, plus simple à comprendre. 3 avertissements par mois : tu as le droit à l'erreur.",
+    sample: "Un pas après l'autre." },
+  { id: "equilibre", icon: "⚖️", name: "Équilibré", warnings: 2,
+    desc: "L'appli complète, comme tu la connais. 2 avertissements par mois.",
+    sample: "Assez pour avancer, assez pour tenir." },
+  { id: "intense",   icon: "🔥", name: "Intense",   warnings: 1,
+    desc: "Plus d'informations à l'écran et plus dur : un seul avertissement par mois, puis ton arc repart de zéro.",
+    sample: "Aucune excuse, aucun rattrapage." }
+];
+const DEFAULT_MODE = "equilibre";
+
+function currentMode() {
+  const id = data && data.settings && data.settings.mode;
+  return MODES.find(m => m.id === id) || MODES.find(m => m.id === DEFAULT_MODE);
+}
+function maxWarnings() { return currentMode().warnings; }
+function applyMode() { document.documentElement.dataset.mode = currentMode().id; }
+
+/* « Tu as droit à 2 avertissements par mois… » (pour un mode donné) */
+function ruleSentence(mode) {
+  const n = (mode || currentMode()).warnings;
+  return "Un jour oublié est un avertissement. Tu en as " + n + " par mois : au " + (n + 1) + "e" +
+    " jour manqué dans le mois, ta progression de l'année repart de zéro. Tes séances et tes badges restent.";
+}
+
+/* ---------- Plans par objectif ---------- */
+const EXTRA_HABITS = [
+  { id: "protein",  name: "Protéines à chaque repas", icon: "🥩", group: "machine" },
+  { id: "mobility", name: "10 min de mobilité",       icon: "🧘", group: "work" },
+  { id: "nosugar",  name: "Zéro sucre ajouté",        icon: "🍬", group: "forbidden" },
+  { id: "veggies",  name: "Légumes à chaque repas",   icon: "🥗", group: "machine" },
+  { id: "stretch",  name: "Étirements",               icon: "🤸", group: "work" },
+  { id: "wake",     name: "Debout à l'heure",         icon: "⏰", group: "work" },
+  { id: "noscreen", name: "Pas d'écran au lit",       icon: "🛏️", group: "forbidden" },
+  { id: "plan",     name: "Planifier demain",         icon: "📋", group: "work" }
+];
+
+const GOAL_PLANS = {
+  muscle: {
+    habits: ["protein", "mobility"], run: 1,
+    tips: [
+      "Ajoute une répétition ou un peu de poids par rapport à ta dernière séance : c'est la progression qui fait grandir le muscle.",
+      "Place une source de protéines à chaque repas : ça t'aide à reconstruire.",
+      "Contrôle la descente de chaque répétition : lente, sans lâcher la charge.",
+      "Dors assez : c'est pendant le repos que le muscle se reconstruit."
+    ]
+  },
+  strength: {
+    habits: ["mobility", "protein"], run: 1,
+    tips: [
+      "Respecte tes temps de repos : pour la force, il faut repartir frais.",
+      "La technique avant la charge : une série propre vaut mieux qu'une série lourde.",
+      "Échauffe-toi avec une ou deux séries légères du premier exercice.",
+      "Note tes charges : battre ton record, même de 1 kg, compte."
+    ]
+  },
+  fat: {
+    habits: ["nosugar", "veggies"], run: 3,
+    tips: [
+      "Marche 10 minutes après un repas : c'est simple, et ça s'additionne.",
+      "Bois un verre d'eau avant de grignoter : on confond parfois soif et faim.",
+      "La régularité passe avant l'intensité : 20 minutes chaque jour valent mieux qu'une heure une fois.",
+      "Dors assez : une nuit courte donne souvent plus faim le lendemain."
+    ]
+  },
+  endurance: {
+    habits: ["stretch", "veggies"], run: 4,
+    tips: [
+      "Reste à une allure où tu peux encore parler : c'est ta base.",
+      "Augmente doucement : pas plus d'environ 10 % de volume d'une semaine à l'autre.",
+      "Bois avant l'effort, pas seulement pendant.",
+      "Un jour de repos fait partie du plan."
+    ]
+  },
+  discipline: {
+    habits: ["wake", "plan", "noscreen"], run: 2,
+    tips: [
+      "Décide de l'heure de ta séance à l'avance : une décision de moins à prendre.",
+      "Prépare tes affaires la veille.",
+      "Ne négocie pas avec toi-même : fais les cinq premières minutes, le reste suit.",
+      "Coche tes habitudes dès qu'elles sont faites, pas le soir."
+    ]
+  }
+};
+
+/* Habitudes proposées au premier lancement, selon les objectifs et le mode */
+function goalHabitOptions(goals) {
+  const out = [];
+  goals.forEach(g => (GOAL_PLANS[g] ? GOAL_PLANS[g].habits : []).forEach(id => {
+    const h = EXTRA_HABITS.find(x => x.id === id);
+    if (h && !out.some(o => o.id === id)) out.push(h);
+  }));
+  return out;
+}
+function suggestedHabitIds(goals, modeId) {
+  const core = modeId === "leger" ? ["water", "steps", "sleep", "outside"] : DEFAULT_HABITS.map(h => h.id);
+  const cap = modeId === "leger" ? 2 : modeId === "intense" ? 4 : 3;
+  const extras = [];
+  goals.forEach(g => (GOAL_PLANS[g] ? GOAL_PLANS[g].habits : []).forEach(id => { if (!extras.includes(id)) extras.push(id); }));
+  return core.concat(extras.slice(0, cap));
+}
+/* Objectif de la semaine « courir » : le plus ambitieux des objectifs choisis */
+function runTargetFor(goals) {
+  const runs = goals.map(g => (GOAL_PLANS[g] ? GOAL_PLANS[g].run : 2));
+  return runs.length ? Math.max(...runs) : 2;
+}
+
+/* Conseil du jour, propre à l'objectif */
+function goalTipFor(today) {
+  const goals = profileGoals();
+  if (!goals.length) return null;
+  const day = Math.floor(parseDate(today).getTime() / DAY_MS);
+  const goal = goals[day % goals.length];
+  const plan = GOAL_PLANS[goal];
+  if (!plan) return null;
+  const tip = plan.tips[Math.floor(day / goals.length) % plan.tips.length];
+  return { label: (OB_GOALS.find(g => g.id === goal) || {}).label || "", tip };
+}
+function renderGoalTip() {
+  const el = document.getElementById("goalTip");
+  if (!el) return;
+  const t = goalTipFor(localDate());
+  if (!t) { el.hidden = true; el.innerHTML = ""; return; }
+  el.hidden = false;
+  el.innerHTML = `<strong>${escapeHTML(t.label)}</strong><p>${escapeHTML(t.tip)}</p>`;
+}
+
+/* Bilan du mois (mode Intense) */
+function renderIntenseCard() {
+  const box = document.getElementById("intenseCard");
+  if (!box) return;
+  const today = localDate();
+  const month = monthKey(today);
+  const validated = data.validatedDays.filter(d => d.slice(0, 7) === month).length;
+  const missed = data.missedDays.filter(d => d.slice(0, 7) === month).length;
+  const span = Math.max(1, Math.min(30, diffDays(data.startDate, today) + 1));
+  let ok = 0;
+  for (let i = 0; i < span; i++) if (data.validatedDays.includes(addDays(today, -i))) ok++;
+  const rate = Math.round(ok / span * 100);
+  document.getElementById("intenseValidated").textContent = validated;
+  document.getElementById("intenseMissed").textContent = missed;
+  document.getElementById("intenseRate").textContent = rate + " %";
+}
+
+/* Changer de mode (Réglages) */
+function setMode(id) {
+  updateSettings({ mode: id });
+  applyMode();
+  if (id === "leger") {
+    const active = document.querySelector(".page.active");
+    if (active && active.id === "glow") document.querySelector('.nav button[data-page="home"]').click();
+  }
+  renderHome();
+  renderModes();
+  if (typeof renderStats === "function") renderStats();
+  toast("Mode « " + currentMode().name + " » appliqué.");
+}
+function renderModes() {
+  const box = document.getElementById("modeList");
+  if (!box) return;
+  const cur = currentMode().id;
+  document.getElementById("foldModeValue").textContent = currentMode().name;
+  box.innerHTML = MODES.map(m => `
+    <button type="button" class="tone-tile${m.id === cur ? " active" : ""}" data-mode-id="${m.id}" aria-pressed="${m.id === cur}">
+      <span class="tone-icon" aria-hidden="true">${m.icon}</span>
+      <span class="tone-body">
+        <span class="tone-name">${m.name}${m.id === DEFAULT_MODE ? ' <em class="lay-default">par défaut</em>' : ""}</span>
+        <span class="tone-desc">${m.desc}</span>
+      </span>
+    </button>`).join("");
+  box.querySelectorAll(".tone-tile").forEach(btn => btn.addEventListener("click", () => setMode(btn.dataset.modeId)));
+}
+
+applyMode();
+
 /* ===== js/onboarding.js ===== */
 
 /* YEARS ARC — Premier lancement en 12 écrans.
@@ -5272,6 +5505,12 @@ function profileGoals() {
 function goalLabels(ids) {
   return ids.map(id => (OB_GOALS.find(g => g.id === id) || {}).label).filter(Boolean).join(", ");
 }
+/* Lieux d'entraînement choisis (plusieurs possibles). Vide = tous. */
+function profilePlaces() {
+  const p = (data && data.settings && data.settings.profile) || {};
+  const list = Array.isArray(p.places) ? p.places : [];
+  return list.filter(id => OB_PLACES.some(x => x.id === id));
+}
 function builderGoalFor(ids) {
   const first = OB_GOALS.find(g => g.id === ids[0]) || OB_GOALS[0];
   return first.builder;
@@ -5296,8 +5535,10 @@ function showOnboardingIfNeeded() {
     name: "",
     goals: [],
     level: 1,
-    place: "gym",
+    places: ["gym"],
     perWeek: 3,
+    mode: DEFAULT_MODE,
+    habitsTouched: false,
     tone: null,
     theme: currentTheme().id,
     habits: getHabits().map(h => h.id),
@@ -5305,7 +5546,7 @@ function showOnboardingIfNeeded() {
     reminderTime: "20:00",
     why: ""
   };
-  const allHabits = DEFAULT_HABITS;
+  const habitOptions = () => DEFAULT_HABITS.concat(goalHabitOptions(choice.goals));
   let step = 0;
 
   const bind = (body, group, fn) => {
@@ -5323,6 +5564,7 @@ function showOnboardingIfNeeded() {
   const STEPS = [
     /* 1 · Compte */
     {
+      key: "account",
       title: "Bienvenue",
       lead: STORE_BUILD ? "365 jours pour devenir plus discipliné. Tout reste sur ton téléphone." : "365 jours pour devenir plus discipliné. Commence tout de suite, sans compte.",
       next: STORE_BUILD ? "Commencer" : "Continuer sans compte",
@@ -5347,6 +5589,7 @@ function showOnboardingIfNeeded() {
     },
     /* 2 · Prénom */
     {
+      key: "name",
       title: "Comment t'appelles-tu ?",
       lead: "Ton prénom apparaîtra dans certains messages. Il reste sur ton téléphone.",
       next: "Suivant",
@@ -5378,19 +5621,49 @@ function showOnboardingIfNeeded() {
       title: "Ton entraînement",
       lead: "Pour te proposer des objectifs que tu peux tenir.",
       next: "Suivant",
-      ready: () => true,
+      ready: () => choice.places.length > 0,
       render(body) {
         body.innerHTML = `
           <h3 class="ob-sub">Ton niveau</h3>${obChips(OB_LEVELS, choice.level, "level")}
-          <h3 class="ob-sub">Où t'entraînes-tu ?</h3>${obChips(OB_PLACES, choice.place, "place")}
-          <h3 class="ob-sub">Séances par semaine</h3>${obChips([1, 2, 3, 4, 5, 6].map(n => ({ id: n, label: String(n) })), choice.perWeek, "perWeek")}
+          <h3 class="ob-sub">Où t'entraînes-tu ? <small>(un ou plusieurs)</small></h3>${obChips(OB_PLACES, null, "place")}
+          <h3 class="ob-sub">Séances par semaine</h3>${obChips([1, 2, 3, 4, 5, 6, 7].map(n => ({ id: n, label: String(n) })), choice.perWeek, "perWeek")}
           <p class="ob-note">Un objectif réaliste vaut mieux qu'un objectif ambitieux abandonné au bout de deux semaines.</p>`;
+        body.querySelectorAll('[data-group="place"] .ob-chip').forEach(b => {
+          const on = choice.places.includes(b.dataset.value);
+          b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
+        });
+        bindMulti(body.querySelector('[data-group="place"]'), choice.places, refresh);
         bind(body, "level", v => { choice.level = Number(v); });
-        bind(body, "place", v => { choice.place = v; });
         bind(body, "perWeek", v => { choice.perWeek = Number(v); });
       }
     },
-    /* 5 · Ton */
+    /* 5 · Mode */
+    {
+      title: "Quelle intensité ?",
+      lead: "Ça change ce que tu vois à l'écran et la sévérité des avertissements. Tu pourras changer dans Réglages.",
+      next: "Suivant",
+      ready: () => true,
+      render(body) {
+        body.innerHTML = '<div class="tone-list" id="obModes">' + MODES.map(m => `
+          <button type="button" class="tone-tile${m.id === choice.mode ? " active" : ""}" data-mode-id="${m.id}" aria-pressed="${m.id === choice.mode}">
+            <span class="tone-icon" aria-hidden="true">${m.icon}</span>
+            <span class="tone-body">
+              <span class="tone-name">${m.name}${m.id === DEFAULT_MODE ? ' <em class="lay-default">conseillé</em>' : ""}</span>
+              <span class="tone-desc">${m.desc}</span>
+              <span class="tone-sample">« ${m.sample} »</span>
+            </span>
+          </button>`).join("") + "</div>";
+        body.querySelectorAll(".tone-tile").forEach(btn => btn.addEventListener("click", () => {
+          choice.mode = btn.dataset.modeId;
+          choice.habitsTouched = false;
+          body.querySelectorAll(".tone-tile").forEach(b => {
+            b.classList.toggle("active", b === btn);
+            b.setAttribute("aria-pressed", b === btn);
+          });
+        }));
+      }
+    },
+    /* 6 · Ton */
     {
       title: "Comment veux-tu que l'appli te parle ?",
       lead: "Choisis le ton de tes citations et de tes messages. Tu pourras le changer dans Réglages.",
@@ -5408,7 +5681,7 @@ function showOnboardingIfNeeded() {
         }));
       }
     },
-    /* 6 · Design */
+    /* 7 · Design */
     {
       title: "Quel design te donne envie ?",
       lead: "Chaque design a son décor, son icône et son animation de lancement. Le changement est immédiat.",
@@ -5432,14 +5705,18 @@ function showOnboardingIfNeeded() {
         }));
       }
     },
-    /* 7 · Habitudes */
+    /* 8 · Habitudes */
     {
       title: "Quelles habitudes veux-tu suivre ?",
-      lead: "Chaque jour, tu dois toutes les cocher pour valider ta journée. Garde celles que tu peux tenir. Tu pourras en ajouter ou en retirer dans Réglages.",
+      lead: "Chaque jour, tu dois toutes les cocher pour valider ta journée. J'ai pré-coché celles qui vont avec tes objectifs. Garde celles que tu peux tenir : tu pourras en ajouter ou en retirer dans Réglages.",
       next: "Suivant",
       ready: () => choice.habits.length > 0,
       render(body) {
-        body.innerHTML = '<div class="ob-habits">' + allHabits.map(h => `
+        const options = habitOptions();
+        if (!choice.habitsTouched) {
+          choice.habits = suggestedHabitIds(choice.goals, choice.mode).filter(id => options.some(o => o.id === id));
+        }
+        body.innerHTML = '<div class="ob-habits">' + options.map(h => `
           <button type="button" class="ob-habit${choice.habits.includes(h.id) ? " on" : ""}" data-habit-id="${h.id}" aria-pressed="${choice.habits.includes(h.id)}">
             <span class="ob-habit-icon" aria-hidden="true">${h.icon}</span>
             <span class="ob-habit-name">${escapeHTML(h.name)}</span>
@@ -5447,6 +5724,7 @@ function showOnboardingIfNeeded() {
           </button>`).join("") + '</div><p class="ob-note" id="obHabitCount"></p>';
         body.querySelectorAll(".ob-habit").forEach(btn => btn.addEventListener("click", () => {
           const id = btn.dataset.habitId;
+          choice.habitsTouched = true;
           choice.habits = choice.habits.includes(id) ? choice.habits.filter(x => x !== id) : [...choice.habits, id];
           btn.classList.toggle("on", choice.habits.includes(id));
           btn.setAttribute("aria-pressed", choice.habits.includes(id));
@@ -5456,7 +5734,7 @@ function showOnboardingIfNeeded() {
         updateCount();
       }
     },
-    /* 8 · Rappel du soir */
+    /* 9 · Rappel du soir */
     {
       title: "Un rappel pour ne pas oublier ?",
       lead: "Si ta journée n'est pas validée à l'heure choisie, l'accueil te le rappelle quand tu ouvres l'appli. Les notifications qui sonnent appli fermée arriveront avec la version App Store.",
@@ -5472,8 +5750,9 @@ function showOnboardingIfNeeded() {
         time.addEventListener("change", () => { if (time.value) choice.reminderTime = time.value; });
       }
     },
-    /* 9 · Pourquoi */
+    /* 10 · Pourquoi */
     {
+      key: "why",
       title: "Pourquoi commences-tu cet arc ?",
       lead: "Écris une phrase. Les jours difficiles, l'appli te la rappellera.",
       next: "Suivant",
@@ -5486,7 +5765,7 @@ function showOnboardingIfNeeded() {
         area.addEventListener("input", () => { choice.why = area.value.trim(); });
       }
     },
-    /* 10 · Tour de l'appli */
+    /* 11 · Tour de l'appli */
     {
       title: "Comment ça marche",
       lead: "",
@@ -5497,7 +5776,7 @@ function showOnboardingIfNeeded() {
           <ol class="ob-tour">
             <li><strong>Coche tes habitudes</strong><span>Chaque jour, sur l'accueil, une case par habitude.</span></li>
             <li><strong>Valide ta journée</strong><span>Quand tout est coché, un bouton valide ta journée et remplit ton arc.</span></li>
-            <li><strong>365 jours, 2 oublis par mois</strong><span>Un jour oublié est un avertissement. Au 3e dans le mois, ta progression de l'année repart de zéro. Tes séances et tes badges restent.</span></li>
+            <li><strong>365 jours, ${(MODES.find(m => m.id === choice.mode) || currentMode()).warnings} oubli${(MODES.find(m => m.id === choice.mode) || currentMode()).warnings > 1 ? "s" : ""} par mois</strong><span>${ruleSentence(MODES.find(m => m.id === choice.mode))}</span></li>
           </ol>`;
       }
     },
@@ -5536,6 +5815,8 @@ function showOnboardingIfNeeded() {
           choice.name ? ["Prénom", choice.name] : null,
           [choice.goals.length > 1 ? "Objectifs" : "Objectif", goalLabels(choice.goals)],
           ["Entraînement", choice.perWeek + " séance" + (choice.perWeek > 1 ? "s" : "") + " par semaine"],
+          ["Lieux", choice.places.map(id => (OB_PLACES.find(p => p.id === id) || {}).label).join(", ")],
+          ["Mode", (MODES.find(m => m.id === choice.mode) || currentMode()).name],
           ["Ton", tone.name],
           ["Design", theme.name],
           ["Habitudes", choice.habits.length + " par jour"],
@@ -5577,17 +5858,22 @@ function showOnboardingIfNeeded() {
     const changes = {
       tone: choice.tone,
       theme: choice.theme,
-      profile: { name: choice.name, why: choice.why, goals: choice.goals.slice(), goal: choice.goals[0] },
-      builder: { ...builder, goal: builderGoalFor(choice.goals), level: choice.level, place: choice.place },
+      mode: choice.mode,
+      profile: { name: choice.name, why: choice.why, goals: choice.goals.slice(), goal: choice.goals[0], places: choice.places.slice() },
+      builder: { ...builder, goal: builderGoalFor(choice.goals), level: choice.level, place: choice.places[0] },
       reminder: { on: choice.reminderOn, time: choice.reminderTime },
-      weekly: getWeekly().map(w => (w.id === "gym" ? { ...w, target: choice.perWeek } : { ...w }))
+      weekly: getWeekly().map(w => {
+        if (w.id === "gym") return { ...w, target: choice.perWeek };
+        if (w.id === "run") return { ...w, target: runTargetFor(choice.goals) };
+        return { ...w };
+      })
     };
-    if (choice.habits.length !== allHabits.length) {
-      changes.habits = allHabits.filter(h => choice.habits.includes(h.id)).map(h => ({ ...h }));
-    }
+    const chosenHabits = habitOptions().filter(h => choice.habits.includes(h.id)).map(h => ({ ...h }));
+    if (chosenHabits.map(h => h.id).join() !== getHabits().map(h => h.id).join()) changes.habits = chosenHabits;
     Object.assign(builder, changes.builder);
     updateSettings(changes);
     applyTheme();
+    applyMode();
     ob.hidden = true;
     document.body.classList.remove("ob-open");
     renderHome();
@@ -5596,13 +5882,14 @@ function showOnboardingIfNeeded() {
     renderThemes();
     renderSettings();
     renderLibrary();
+    renderModes();
   }
 
   document.getElementById("obBack").onclick = () => { if (step > 0) { step--; show(); } };
   document.getElementById("obSkip").onclick = () => {
     if (!STEPS[step].skippable) return;
-    if (step === 1) choice.name = "";
-    if (step === 8) choice.why = "";
+    if (STEPS[step].key === "name") choice.name = "";
+    if (STEPS[step].key === "why") choice.why = "";
     step++; show();
   };
   document.getElementById("obNext").onclick = () => {
@@ -5640,7 +5927,7 @@ function addMissedDay(date) {
   data.warnings[month]=(data.warnings[month]||0)+1;
   const count=data.warnings[month];
   const info=currentYearInfo(date);
-  if(count>=3) {
+  if(count>maxWarnings()) {
     data.resetStarts[info.year]=addDays(date,1);
     data.notices=data.notices||{};
     data.notices[date]="reset";
@@ -6376,15 +6663,22 @@ function renderNotice() {
   if(latest) {
     const type=data.notices[latest];
     let title="",message="";
-    if(type===1) {
+    const limit=maxWarnings();
+    if(type==="reset") {
+      title=say("resetTitle");
+      message=say("reset");
+    } else if(limit===2 && type===1) {
       title=say("warn1Title");
       message=say("warn1");
-    } else if(type===2) {
+    } else if(limit===2 && type===2) {
       title=say("warn2Title");
       message=say("warn2");
     } else {
-      title=say("resetTitle");
-      message=say("reset");
+      const n=Number(type),left=limit-n;
+      title="Avertissement "+n+"/"+limit+(left>0?" : une journée perdue":" : dernière chance");
+      message=left>0
+        ? "Tu as manqué une journée. Il te reste "+left+" avertissement"+(left>1?"s":"")+" ce mois-ci. Après ça, la prochaine journée ratée remet ta progression à zéro."
+        : "Tu as manqué une journée. Tes avertissements du mois sont tous consommés : la prochaine journée ratée remet ta progression à zéro.";
     }
     const why=(profile().why||"").trim();
     const whyHTML=why?`<p class="notice-why">Pourquoi tu as commencé : « ${escapeHTML(why)} »</p>`:"";
@@ -6430,14 +6724,16 @@ function renderHome() {
   document.getElementById("totalDays").textContent=info.total;
   document.getElementById("streakDays").textContent=currentStreak();
   const warns=warningCount(today);
-  document.getElementById("homeWarn").textContent=warns+"/2";
-  document.getElementById("warnStat").classList.toggle("alert",warns>=2);
+  document.getElementById("homeWarn").textContent=warns+"/"+maxWarnings();
+  document.getElementById("warnStat").classList.toggle("alert",warns>=maxWarnings());
   renderTodayWorkout();
   renderHabitGroup("forbiddenHabits","forbidden");
   renderHabitGroup("workHabits","work");
   renderHabitGroup("machineHabits","machine");
   renderWeekly();
   renderNotice();
+  renderGoalTip();
+  renderIntenseCard();
   /* Compteur d'habitudes cochées */
   const done=habits.filter(h=>data.habits[today]?.[h.id]===true).length;
   document.getElementById("habitCounter").textContent=done+"/"+habits.length;
@@ -8222,7 +8518,18 @@ function generateBuilderPlan() {
   renderBuilderResult();
 }
 
+/* Le menu « Matériel » ne propose que les lieux choisis dans Mon profil (tous s'il n'y en a pas) */
+const PLACE_LABELS = { gym: "Salle de sport complète", home: "Maison (haltères, kettlebell)", body: "Poids du corps uniquement" };
+function syncBuilderPlaces() {
+  const chosen = profilePlaces();
+  const ids = chosen.length ? chosen : Object.keys(PLACE_LABELS);
+  const select = document.getElementById("bPlace");
+  select.innerHTML = ids.map(id => `<option value="${id}">${PLACE_LABELS[id]}</option>`).join("");
+  if (!ids.includes(builder.place)) { builder.place = ids[0]; saveBuilderChoices(); }
+  select.value = builder.place;
+}
 function renderBuilderForm() {
+  syncBuilderPlaces();
   document.querySelectorAll("#bGoals [data-goal]").forEach(b=>{
     b.classList.toggle("primary",b.dataset.goal===builder.goal);
     b.classList.toggle("secondary",b.dataset.goal!==builder.goal);
@@ -9234,7 +9541,8 @@ function renderStats() {
   const info=currentYearInfo(today);
   document.getElementById("statsTotal").textContent=info.total+(info.total>1?" jours":" jour");
   document.getElementById("statsStart").textContent="Début de ton parcours : "+parseDate(data.startDate).toLocaleDateString("fr-FR");
-  document.getElementById("warningCount").textContent=warningCount(today)+" / 2";
+  document.getElementById("warningCount").textContent=warningCount(today)+" / "+maxWarnings();
+  document.getElementById("warningRule").textContent=ruleSentence()+" Tes jours cumulés sont conservés.";
   renderCalendar();
   renderYearHistory();
   checkAchievements();
@@ -9357,6 +9665,7 @@ function renderSettings() {
   renderSettingsWeekly();
   renderThemes();
   renderLayouts();
+  renderModes();
   renderToneSettings();
   renderProfile();
   setupReminderSettings();
@@ -9698,6 +10007,7 @@ document.getElementById("reminderTime").addEventListener("change", e => {
 
 /* ---------- Mon profil ---------- */
 const profileGoalsBox = document.getElementById("profileGoals");
+const profilePlacesBox = document.getElementById("profilePlaces");
 
 function renderProfile() {
   const p = profile();
@@ -9714,6 +10024,18 @@ function renderProfile() {
     Object.assign(builder, { goal: builderGoalFor(goals) });
     updateSettings({ builder: { ...builder } });
     saveProfile({ goals: goals.slice(), goal: goals[0] });
+    renderGoalTip();
+  });
+  const places = profilePlaces();
+  profilePlacesBox.innerHTML = obChips(OB_PLACES, null, "place");
+  profilePlacesBox.querySelectorAll(".ob-chip").forEach(b => {
+    const on = places.includes(b.dataset.value);
+    b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
+  });
+  bindMulti(profilePlacesBox.firstElementChild, places, () => {
+    if (!places.length) { toast("Garde au moins un lieu."); renderProfile(); return; }
+    saveProfile({ places: places.slice() });
+    syncBuilderPlaces();
   });
   document.getElementById("foldProfileValue").textContent = p.name ? p.name : "À compléter";
 }
