@@ -3797,6 +3797,187 @@ html[data-mode="leger"] #home #weeklyPanel,
 html[data-mode="leger"] #home .duo-line,
 html[data-mode="leger"] #goalTip,
 html[data-mode="leger"] .nav button[data-page="glow"] { display: none !important; }
+
+/* ---------- Validation des habitudes : cases redessinées + glisser ---------- */
+
+/* Manière 1 — cases à toucher */
+.habit-row,
+.weekly-row {
+  transition: transform .12s ease, background .3s ease, box-shadow .3s ease;
+}
+.habit-row .check,
+.weekly-row .check {
+  width: 34px;
+  height: 34px;
+  position: relative;
+  border: 2px solid rgba(var(--hc, var(--acc)), .55);
+  background: rgba(var(--hc, var(--acc)), .06);
+  box-shadow: inset 0 0 0 4px rgba(0, 0, 0, .25);
+}
+.habit-row .check:checked,
+.weekly-row .check:checked {
+  border-color: rgb(var(--hc, var(--acc)));
+  background: linear-gradient(145deg, rgba(255, 255, 255, .55), rgb(var(--hc, var(--acc))) 46%, rgba(var(--hc, var(--acc)), .8));
+  box-shadow: 0 0 20px rgba(var(--hc, var(--acc)), .65), inset 0 1px 1px rgba(255, 255, 255, .6);
+  transform: none;
+  animation: checkPop .32s cubic-bezier(.3, 1.6, .5, 1);
+}
+.habit-row .check:checked::after,
+.weekly-row .check:checked::after,
+.check:checked::after {
+  content: "";
+  width: 7px;
+  height: 14px;
+  margin-top: -3px;
+  border: solid #06090f;
+  border-width: 0 3px 3px 0;
+  border-radius: 1px;
+  transform: rotate(45deg);
+}
+.habit-row.done:not(.slide),
+.weekly-row.done:not(.slide) {
+  background:
+    linear-gradient(100deg, rgba(var(--hc, var(--acc)), .3), rgba(var(--hc, var(--acc)), .05) 75%),
+    linear-gradient(180deg, #15161c, #0c0d11);
+  box-shadow:
+    inset 0 0 0 1px rgba(var(--hc, var(--acc)), .5),
+    0 18px 30px -24px rgba(var(--hc, var(--acc)), .9);
+}
+.habit-row.done:not(.slide) .habit-name,
+.weekly-row.done:not(.slide) .weekly-info { opacity: .72; }
+@keyframes checkPop { 0% { transform: scale(.7); } 100% { transform: scale(1); } }
+
+/* Manière 2 — glisser vers la droite */
+.slide-intro { display: none; margin: 4px 2px 10px; font-size: 12.5px; color: var(--muted); }
+html[data-validate="slide"] #home .slide-intro { display: block; }
+
+.habit-row.slide,
+.weekly-row.slide {
+  --p: 0;
+  --knob: 44px;
+  --pad: 5px;
+  display: block;
+  position: relative;
+  height: 54px;
+  padding: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.habit-row.slide.dragging,
+.weekly-row.slide.dragging { cursor: grabbing; transform: none; }
+.slide .check {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  border: 0;
+  box-shadow: none;
+}
+.slide-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--knob) + var(--pad) * 2 + (100% - var(--knob) - var(--pad) * 2) * var(--p));
+  border-radius: 24px;
+  background: linear-gradient(90deg, rgba(var(--hc, var(--acc)), .18), rgba(var(--hc, var(--acc)), .62));
+  transition: width .22s cubic-bezier(.2, .8, .3, 1);
+}
+.slide-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 calc(var(--knob) + var(--pad) * 2 + 4px);
+  pointer-events: none;
+}
+.slide-name {
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -.005em;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.slide-count { font-size: 13px; font-weight: 700; color: rgb(var(--hc, var(--acc3))); }
+.slide-hint {
+  position: absolute;
+  right: 16px;
+  font-size: 11px;
+  letter-spacing: .12em;
+  color: rgba(255, 255, 255, .34);
+  opacity: calc(1 - var(--p) * 2);
+  animation: slideHint 2.4s ease-in-out infinite;
+}
+.slide.done .slide-hint { display: none; }
+@keyframes slideHint { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
+.slide-knob {
+  position: absolute;
+  top: var(--pad);
+  left: calc(var(--pad) + (100% - var(--knob) - var(--pad) * 2) * var(--p));
+  width: var(--knob);
+  height: var(--knob);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 20px;
+  background: radial-gradient(circle at 30% 24%, rgba(var(--hc, var(--acc)), .55), rgba(var(--hc, var(--acc)), .16) 74%), #15161c;
+  box-shadow: inset 0 0 0 1px rgba(var(--hc, var(--acc)), .5), 0 6px 14px -6px rgba(0, 0, 0, .8);
+  transition: left .22s cubic-bezier(.2, .8, .3, 1), background .2s ease, box-shadow .2s ease;
+  pointer-events: none;
+}
+.slide.dragging .slide-knob,
+.slide.dragging .slide-fill { transition: none; }
+.slide-tick { display: none; }
+.slide.done .slide-icon { display: none; }
+.slide.done .slide-tick {
+  display: block;
+  width: 8px;
+  height: 16px;
+  margin-top: -3px;
+  border: solid #06090f;
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}
+.slide.done .slide-knob {
+  background: linear-gradient(145deg, rgba(255, 255, 255, .6), rgb(var(--hc, var(--acc))) 46%, rgba(var(--hc, var(--acc)), .82));
+  box-shadow: 0 0 20px rgba(var(--hc, var(--acc)), .7), inset 0 1px 1px rgba(255, 255, 255, .6);
+}
+.slide.done .slide-fill { background: linear-gradient(90deg, rgba(var(--hc, var(--acc)), .3), rgba(var(--hc, var(--acc)), .75)); }
+.slide.done .slide-name { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .55); }
+#home .habit-row.slide,
+#home .weekly-row.slide { padding: 0; margin-bottom: 8px; }
+.slide:has(.check:focus-visible) { outline: 2px solid rgba(var(--hc, var(--acc)), .8); outline-offset: 2px; }
+
+/* Petits schémas des deux façons de valider (Réglages) */
+.val-mock {
+  position: relative;
+  display: block;
+  width: 46px;
+  height: 22px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(255, 255, 255, .35);
+}
+.val-mock i,
+.val-mock b { position: absolute; display: block; border-radius: 50%; }
+.val-tap i { right: 3px; top: 3px; width: 13px; height: 13px; border: 2px solid rgb(var(--acc)); }
+.val-tap b { left: 6px; top: 7px; width: 14px; height: 4px; border-radius: 3px; background: rgba(255, 255, 255, .35); }
+.val-slide i { left: 3px; top: 3px; width: 13px; height: 13px; background: rgb(var(--acc)); }
+.val-slide b { left: 12px; top: 3px; width: 16px; height: 13px; border-radius: 0 7px 7px 0; background: rgba(var(--acc), .3); }
+
+@media (prefers-reduced-motion: reduce) {
+  .slide-hint, .habit-row .check:checked { animation: none; }
+  .slide-knob, .slide-fill { transition: none; }
+}
 </style>
 
 </head>
@@ -3861,6 +4042,7 @@ html[data-mode="leger"] .nav button[data-page="glow"] { display: none !important
       <span class="counter" id="habitCounter">0/0</span>
     </div>
     <div class="meter"><div class="meter-fill" id="habitMeter"></div></div>
+    <p class="slide-intro">Fais glisser une habitude vers la droite pour la valider.</p>
     <div class="group-label">Les interdits</div>
     <div id="forbiddenHabits"></div>
     <div class="group-label">Le taf</div>
@@ -4400,6 +4582,14 @@ html[data-mode="leger"] .nav button[data-page="glow"] { display: none !important
         </div>
       </div>
       <p class="theme-note">Chaque design a son décor, son animation de lancement et son icône. Pour mettre l'icône du design sur l'écran d'accueil : 1) supprime l'appli de l'écran d'accueil, 2) rouvre-la dans Safari, 3) touche Partager puis « Sur l'écran d'accueil ».</p>
+    </details>
+    <details class="card fold" id="foldValidate">
+      <summary>
+        <span class="fold-text"><span class="fold-title">FAÇON DE VALIDER</span><span class="fold-value" id="foldValidateValue"></span></span>
+        <span class="fold-chevron" aria-hidden="true"></span>
+      </summary>
+      <p class="muted small">Choisis comment tu valides tes habitudes sur l'accueil. Tu peux changer quand tu veux.</p>
+      <div class="theme-grid" id="validateList"></div>
     </details>
     <details class="card fold" id="foldLayout">
       <summary>
@@ -4959,8 +5149,23 @@ function applyLayout() {
   document.documentElement.dataset.layout = currentLayout().id;
 }
 
+/* Façon de valider les habitudes : cases à toucher, ou glisser vers la droite */
+const VALIDATE_MODES = [
+  { id: "tap",   name: "Cases à toucher",  desc: "Touche la ligne pour cocher. Rapide et simple." },
+  { id: "slide", name: "Glisser pour valider", desc: "Fais glisser vers la droite pour valider, vers la gauche pour annuler." }
+];
+const DEFAULT_VALIDATE = "tap";
+function currentValidate() {
+  const id = data && data.settings && data.settings.validate;
+  return VALIDATE_MODES.find(v => v.id === id) || VALIDATE_MODES.find(v => v.id === DEFAULT_VALIDATE);
+}
+function applyValidate() {
+  document.documentElement.dataset.validate = currentValidate().id;
+}
+
 applyTheme();
 applyLayout();
+applyValidate();
 
 /* ===== js/tones.js ===== */
 
@@ -6705,6 +6910,79 @@ function renderTodayWorkout() {
   });
 }
 
+/* Glisser pour valider : on tire la ligne vers la droite (validé) ou vers la gauche (annulé) */
+function bindSlide(row,box,commit) {
+  const KNOB=44, PAD=5;
+  let startX=0, startP=0, maxPx=1, dragging=false, id=null, moved=false;
+  const setP=p=>row.style.setProperty("--p",Math.max(0,Math.min(1,p)).toFixed(3));
+  const isDone=()=>row.classList.contains("done");
+  setP(isDone()?1:0);
+  row.addEventListener("pointerdown",e=>{
+    if(e.button!==undefined && e.button!==0) return;
+    dragging=true; moved=false; id=e.pointerId;
+    startX=e.clientX; startP=isDone()?1:0;
+    maxPx=Math.max(1,row.clientWidth-KNOB-PAD*2);
+    row.classList.add("dragging");
+    try { row.setPointerCapture(id); } catch(_) {}
+  });
+  row.addEventListener("pointermove",e=>{
+    if(!dragging || e.pointerId!==id) return;
+    const dx=e.clientX-startX;
+    if(Math.abs(dx)>4) moved=true;
+    setP(startP+dx/maxPx);
+  });
+  const end=(e,cancelled)=>{
+    if(!dragging || e.pointerId!==id) return;
+    dragging=false;
+    row.classList.remove("dragging");
+    try { row.releasePointerCapture(id); } catch(_) {}
+    const p=parseFloat(row.style.getPropertyValue("--p"))||0;
+    const wasDone=isDone();
+    const nowDone=cancelled ? wasDone : (wasDone ? p>0.4 : p>=0.7);
+    setP(nowDone?1:0);
+    if(nowDone===wasDone) return;
+    if(navigator.vibrate) { try { navigator.vibrate(nowDone?18:8); } catch(_) {} }
+    row.classList.toggle("done",nowDone);
+    setTimeout(()=>{ box.checked=nowDone; commit(nowDone); },190);
+  };
+  row.addEventListener("pointerup",e=>end(e,false));
+  row.addEventListener("pointercancel",e=>end(e,true));
+  row.addEventListener("keydown",e=>{
+    if(e.key==="ArrowRight" && !isDone()) { box.checked=true; commit(true); }
+    else if(e.key==="ArrowLeft" && isDone()) { box.checked=false; commit(false); }
+  });
+}
+/* Une ligne cochable : même contenu, deux façons de valider selon le réglage */
+function buildCheckRow({cls,hue,icon,name,count,checked,extra,onChange}) {
+  const row=document.createElement("div");
+  const slide=currentValidate().id==="slide";
+  row.className=cls+(slide?" slide":"")+(checked?" done":"");
+  row.style.setProperty("--hc",hue);
+  const label=escapeHTML(name);
+  if(slide) {
+    row.innerHTML=`
+      <span class="slide-fill" aria-hidden="true"></span>
+      <span class="slide-label"><span class="slide-name">${label}</span>${count?`<span class="slide-count">${escapeHTML(count)}</span>`:""}<span class="slide-hint" aria-hidden="true">Glisse ›››</span></span>
+      <span class="slide-knob" aria-hidden="true"><span class="slide-icon">${escapeHTML(icon)}</span><span class="slide-tick"></span></span>
+      <input class="check" type="checkbox" tabindex="0" aria-label="${label}" ${checked?"checked":""}>`;
+    const box=row.querySelector("input");
+    row.setAttribute("role","group");
+    bindSlide(row,box,v=>onChange(v));
+    box.addEventListener("change",e=>onChange(e.target.checked));
+  } else {
+    row.innerHTML=`
+      <span class="habit-icon">${escapeHTML(icon)}</span>
+      ${extra||`<span class="habit-name">${label}</span>`}
+      <input class="check" type="checkbox" aria-label="${label}" ${checked?"checked":""}>`;
+    rowToggle(row);
+    row.querySelector("input").addEventListener("change",e=>{
+      row.classList.toggle("done",e.target.checked);
+      onChange(e.target.checked);
+    });
+  }
+  return row;
+}
+
 /* Accueil et habitudes */
 function renderHabitGroup(containerId,group) {
   const el=document.getElementById(containerId);
@@ -6716,22 +6994,16 @@ function renderHabitGroup(containerId,group) {
     return;
   }
   items.forEach(h=>{
-    const row=document.createElement("div");
-    row.className="habit-row";
-    row.style.setProperty("--hc",habitHue(h.id));
-    const checked=!!data.habits[today]?.[h.id];
-    row.innerHTML=`
-      <span class="habit-icon">${escapeHTML(h.icon)}</span>
-      <span class="habit-name">${escapeHTML(h.name)}</span>
-      <input class="check" type="checkbox" aria-label="${escapeHTML(h.name)}" ${checked?"checked":""}>
-    `;
-    rowToggle(row);
-    row.querySelector("input").addEventListener("change",e=>{
-      ensureDay(today);
-      data.habits[today][h.id]=e.target.checked;
-      data.validatedDays=data.validatedDays.filter(d=>d!==today);
-      save();
-      renderHome();
+    const row=buildCheckRow({
+      cls:"habit-row",hue:habitHue(h.id),icon:h.icon,name:h.name,
+      checked:!!data.habits[today]?.[h.id],
+      onChange:v=>{
+        ensureDay(today);
+        data.habits[today][h.id]=v;
+        data.validatedDays=data.validatedDays.filter(d=>d!==today);
+        save();
+        renderHome();
+      }
     });
     el.appendChild(row);
   });
@@ -6753,22 +7025,18 @@ function renderWeekly() {
   }
   goals.forEach(item=>{
     const count=weeklyCount(item.id,today);
-    const row=document.createElement("div");
-    row.className="weekly-row";
-    row.style.setProperty("--hc",habitHue(item.id));
-    const checked=!!data.weekly[today]?.[item.id];
-    row.innerHTML=`
-      <span class="habit-icon">${escapeHTML(item.icon)}</span>
-      <span class="weekly-info">${escapeHTML(item.name)}<span class="dots">${weeklyDots(count,item.target)}</span></span>
-      <span class="weekly-count">${count}/${escapeHTML(item.target)}</span>
-      <input class="check" type="checkbox" aria-label="${escapeHTML(item.name)}" ${checked?"checked":""}>
-    `;
-    rowToggle(row);
-    row.querySelector("input").addEventListener("change",e=>{
-      ensureDay(today);
-      data.weekly[today][item.id]=e.target.checked;
-      save();
-      renderWeekly();
+    const row=buildCheckRow({
+      cls:"weekly-row",hue:habitHue(item.id),icon:item.icon,name:item.name,
+      count:count+"/"+item.target,
+      checked:!!data.weekly[today]?.[item.id],
+      extra:`<span class="weekly-info">${escapeHTML(item.name)}<span class="dots">${weeklyDots(count,item.target)}</span></span>
+      <span class="weekly-count">${count}/${escapeHTML(item.target)}</span>`,
+      onChange:v=>{
+        ensureDay(today);
+        data.weekly[today][item.id]=v;
+        save();
+        renderWeekly();
+      }
     });
     el.appendChild(row);
   });
@@ -9780,11 +10048,32 @@ function setLayout(id) {
 }
 document.getElementById("layoutReset").addEventListener("click", () => setLayout(DEFAULT_LAYOUT));
 
+function renderValidate() {
+  const box = document.getElementById("validateList");
+  const cur = currentValidate().id;
+  document.getElementById("foldValidateValue").textContent = currentValidate().name;
+  box.innerHTML = VALIDATE_MODES.map(v => `
+    <button type="button" class="theme-tile validate-tile${v.id === cur ? " active" : ""}" data-validate-id="${v.id}" aria-pressed="${v.id === cur}">
+      <span class="theme-swatch"><span class="val-mock val-${v.id}" aria-hidden="true"><i></i><b></b></span></span>
+      <span class="theme-name">${v.name}${v.id === DEFAULT_VALIDATE ? " <em class=\"lay-default\">par défaut</em>" : ""}</span>
+      <span class="theme-desc">${v.desc}</span>
+    </button>`).join("");
+  box.querySelectorAll(".validate-tile").forEach(btn => btn.addEventListener("click", () => setValidate(btn.dataset.validateId)));
+}
+function setValidate(id) {
+  updateSettings({ validate: id });
+  applyValidate();
+  renderValidate();
+  renderHome();
+  toast("Validation : « " + currentValidate().name + " ».");
+}
+
 function renderSettings() {
   renderSettingsHabits();
   renderSettingsWeekly();
   renderThemes();
   renderLayouts();
+  renderValidate();
   renderModes();
   renderToneSettings();
   renderProfile();
