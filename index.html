@@ -4035,6 +4035,11 @@ html[data-validate="slide"] #home .slide-intro { display: block; }
 #reviewCard .stat-row { margin: 10px 0 0; }
 .review-line { margin: 12px 2px 0; font-size: 13.5px; }
 #reviewStreak { color: var(--muted); margin-top: 4px; }
+
+/* Tolérance des journées presque complètes */
+.tol-hint { margin: 6px 2px 10px; font-size: 12.5px; color: var(--muted); }
+.tol-hint:empty { display: none; }
+.calendar-day.partial.tolerated { border-style: solid; border-color: rgba(var(--acc), .55); }
 </style>
 
 </head>
@@ -4099,6 +4104,7 @@ html[data-validate="slide"] #home .slide-intro { display: block; }
       <span class="counter" id="habitCounter">0/0</span>
     </div>
     <div class="meter"><div class="meter-fill" id="habitMeter"></div></div>
+    <p class="tol-hint" id="toleranceHint"></p>
     <p class="slide-intro">Fais glisser une habitude vers la droite pour la valider.</p>
     <div class="group-label">Les interdits</div>
     <div id="forbiddenHabits"></div>
@@ -4637,6 +4643,14 @@ html[data-validate="slide"] #home .slide-intro { display: block; }
       <p class="muted small">Léger, équilibré ou intense : ce que tu vois à l'écran et la sévérité des avertissements. Le changement est immédiat.</p>
       <div class="tone-list" id="modeList"></div>
     </details>
+    <details class="card fold" id="foldTolerance">
+      <summary>
+        <span class="fold-text"><span class="fold-title">JOURNÉE PRESQUE COMPLÈTE</span><span class="fold-value" id="foldToleranceValue"></span></span>
+        <span class="fold-chevron" aria-hidden="true"></span>
+      </summary>
+      <p class="muted small">À partir de quel pourcentage d'habitudes cochées une journée non validée ne te coûte pas d'avertissement. Elle n'est pas « validée » pour autant : elle reste partielle et ta série s'arrête.</p>
+      <div class="tone-list" id="toleranceList"></div>
+    </details>
     <details class="card fold" id="foldTone">
       <summary>
         <span class="fold-text"><span class="fold-title">COMMENT L'APPLI TE PARLE</span><span class="fold-value" id="foldToneValue"></span></span>
@@ -5006,6 +5020,7 @@ function defaultData() {
     habits:{},
     weekly:{},
     missedDays:[],
+    toleratedDays:[],
     validatedDays:[],
     warnings:{},
     resetStarts:{},
@@ -5665,13 +5680,13 @@ function renderToneSettings() {
    Les objectifs choisis changent les habitudes proposées, les objectifs de la semaine et le conseil du jour. */
 
 const MODES = [
-  { id: "leger",     icon: "🌿", name: "Léger",     warnings: 3,
+  { id: "leger",     icon: "🌿", name: "Léger",     warnings: 3, tolerance: 70,
     desc: "Moins de choses à l'écran, plus simple à comprendre. 3 avertissements par mois : tu as le droit à l'erreur.",
     sample: "Un pas après l'autre." },
-  { id: "equilibre", icon: "⚖️", name: "Équilibré", warnings: 2,
+  { id: "equilibre", icon: "⚖️", name: "Équilibré", warnings: 2, tolerance: 80,
     desc: "L'appli complète, comme tu la connais. 2 avertissements par mois.",
     sample: "Assez pour avancer, assez pour tenir." },
-  { id: "intense",   icon: "🔥", name: "Intense",   warnings: 1,
+  { id: "intense",   icon: "🔥", name: "Intense",   warnings: 1, tolerance: 100,
     desc: "Plus d'informations à l'écran et plus dur : un seul avertissement par mois, puis ton arc repart de zéro.",
     sample: "Aucune excuse, aucun rattrapage." }
 ];
@@ -5682,13 +5697,31 @@ function currentMode() {
   return MODES.find(m => m.id === id) || MODES.find(m => m.id === DEFAULT_MODE);
 }
 function maxWarnings() { return currentMode().warnings; }
+
+/* Tolérance : à partir de quel pourcentage d'habitudes cochées une journée non validée
+   ne coûte pas d'avertissement (100 = aucune tolérance). Réglable, sinon selon le mode. */
+const TOLERANCE_CHOICES = [100, 90, 80, 70];
+function toleranceThreshold(mode) {
+  const own = data && data.settings && data.settings.tolerance;
+  if (!mode && TOLERANCE_CHOICES.includes(own)) return own;
+  return (mode || currentMode()).tolerance;
+}
+function isTolerated(date) {
+  const th = toleranceThreshold();
+  if (th >= 100) return false;
+  const p = dayProgress(date);
+  return p.done > 0 && p.done / p.total * 100 >= th;
+}
+function minHabitsFor(total, th) { return Math.ceil(total * th / 100 - 1e-9); }
 function applyMode() { document.documentElement.dataset.mode = currentMode().id; }
 
 /* « Tu as droit à 2 avertissements par mois… » (pour un mode donné) */
 function ruleSentence(mode) {
   const n = (mode || currentMode()).warnings;
+  const th = toleranceThreshold(mode);
   return "Un jour oublié est un avertissement. Tu en as " + n + " par mois : au " + (n + 1) + "e" +
-    " jour manqué dans le mois, ta progression de l'année repart de zéro. Tes séances et tes badges restent.";
+    " jour manqué dans le mois, ta progression de l'année repart de zéro. Tes séances et tes badges restent." +
+    (th < 100 ? " Une journée remplie à " + th + " % ou plus ne coûte pas d'avertissement." : "");
 }
 
 /* ---------- Plans par objectif ---------- */
@@ -5850,6 +5883,7 @@ function setMode(id) {
   }
   renderHome();
   renderModes();
+  if (typeof renderTolerance === "function") renderTolerance();
   if (typeof renderStats === "function") renderStats();
   toast("Mode « " + currentMode().name + " » appliqué.");
 }
@@ -6340,7 +6374,13 @@ function processPastDays() {
   if(diffDays(data.startDate,cursor)<0) cursor=data.startDate;
   let next=cursor;
   while(diffDays(next,today)>0) {
-    if(!data.validatedDays.includes(next)) addMissedDay(next);
+    if(!data.validatedDays.includes(next)) {
+      if(isTolerated(next)) {
+        /* Journée presque complète : pas d'avertissement, mais pas validée (la série s'arrête) */
+        data.toleratedDays=data.toleratedDays||[];
+        if(!data.toleratedDays.includes(next)) data.toleratedDays.push(next);
+      } else addMissedDay(next);
+    }
     next=addDays(next,1);
   }
   data.lastProcessedDate=today;
@@ -7215,6 +7255,15 @@ function renderHome() {
   /* Compteur d'habitudes cochées */
   const done=habits.filter(h=>data.habits[today]?.[h.id]===true).length;
   document.getElementById("habitCounter").textContent=done+"/"+habits.length;
+  const th=toleranceThreshold(), hint=document.getElementById("toleranceHint");
+  if(hint) {
+    if(th<100 && habits.length) {
+      const need=minHabitsFor(habits.length,th);
+      hint.textContent=done>=need
+        ? "Objectif minimum atteint : "+need+" habitudes sur "+habits.length+". Pas d'avertissement aujourd'hui, mais valide tout pour ta série."
+        : "Au moins "+need+" habitudes sur "+habits.length+" pour éviter un avertissement.";
+    } else hint.textContent="";
+  }
   document.getElementById("habitMeter").style.width=(habits.length?done/habits.length*100:0)+"%";
   const complete=dayComplete(today);
   const validated=data.validatedDays.includes(today);
@@ -10138,7 +10187,9 @@ function renderCalendar() {
       /* Partielle : une partie des habitudes cochées, journée pas validée */
       cell.classList.add("partial");
       cell.style.setProperty("--pct",Math.round(prog.done/prog.total*100)+"%");
-      cell.title=cell.ariaLabel=day+" : partielle ("+prog.done+"/"+prog.total+")";
+      const free=(data.toleratedDays||[]).includes(date);
+      if(free) cell.classList.add("tolerated");
+      cell.title=cell.ariaLabel=day+" : partielle ("+prog.done+"/"+prog.total+")"+(free?", sans avertissement":"");
     } else if(data.missedDays.includes(date)) {
       cell.classList.add("missed");
       cell.title=cell.ariaLabel=day+" : manquée";
@@ -10235,6 +10286,29 @@ function setLayout(id) {
 }
 document.getElementById("layoutReset").addEventListener("click", () => setLayout(DEFAULT_LAYOUT));
 
+function renderTolerance() {
+  const box = document.getElementById("toleranceList");
+  if (!box) return;
+  const own = data.settings.tolerance;
+  const auto = !TOLERANCE_CHOICES.includes(own);
+  const label = th => th >= 100 ? "Aucune tolérance (100 %)" : th + " % ou plus";
+  const items = [{ id: "auto", name: "Selon le mode", desc: "Léger : 70 %, Équilibré : 80 %, Intense : aucune. Aujourd'hui : " + (toleranceThreshold() >= 100 ? "aucune" : toleranceThreshold() + " %") + "." }]
+    .concat(TOLERANCE_CHOICES.map(th => ({ id: String(th), name: label(th), desc: th >= 100 ? "Un jour non validé est toujours un avertissement." : "Au moins " + th + " % des habitudes cochées : pas d'avertissement." })));
+  const cur = auto ? "auto" : String(own);
+  document.getElementById("foldToleranceValue").textContent = auto ? "Selon le mode (" + (toleranceThreshold() >= 100 ? "aucune" : toleranceThreshold() + " %") + ")" : (own >= 100 ? "Aucune" : own + " %");
+  box.innerHTML = items.map(it => `
+    <button type="button" class="tone-tile${it.id === cur ? " active" : ""}" data-tol-id="${it.id}" aria-pressed="${it.id === cur}">
+      <span class="tone-body"><span class="tone-name">${it.name}</span><span class="tone-desc">${it.desc}</span></span>
+    </button>`).join("");
+  box.querySelectorAll("[data-tol-id]").forEach(btn => btn.addEventListener("click", () => {
+    const id = btn.dataset.tolId;
+    updateSettings({ tolerance: id === "auto" ? null : Number(id) });
+    renderTolerance();
+    renderHome();
+    toast("Tolérance enregistrée.");
+  }));
+}
+
 function renderValidate() {
   const box = document.getElementById("validateList");
   const cur = currentValidate().id;
@@ -10261,6 +10335,7 @@ function renderSettings() {
   renderThemes();
   renderLayouts();
   renderValidate();
+  renderTolerance();
   renderModes();
   renderToneSettings();
   renderProfile();
