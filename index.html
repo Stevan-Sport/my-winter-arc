@@ -3984,6 +3984,38 @@ html[data-validate="slide"] #home .slide-intro { display: block; }
   .slide-hint, .habit-row .check:checked { animation: none; }
   .slide-knob, .slide-fill { transition: none; }
 }
+
+/* Glow up : état vide avec idées d'objectifs */
+.goal-empty { display: grid; gap: 6px; text-align: left; padding: 6px 2px; }
+.goal-empty strong { font-size: 15px; }
+.goal-empty > span { color: var(--muted); font-size: 13.5px; }
+.idea-list { display: grid; gap: 8px; margin-top: 8px; }
+.idea-chip {
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px dashed rgba(var(--acc), .5);
+  background: rgba(var(--acc), .07);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.idea-chip:active { transform: scale(.99); background: rgba(var(--acc), .16); }
+
+/* Calendrier : journée partielle (remplie à hauteur des habitudes cochées) */
+.calendar-day.partial {
+  --pct: 50%;
+  position: relative;
+  color: #fff;
+  font-weight: 700;
+  background: linear-gradient(to top, rgba(var(--acc), .7) var(--pct), var(--panel2) var(--pct));
+  border: 1.5px dashed rgba(var(--acc), .7);
+}
+.dot-partial {
+  background: linear-gradient(to top, rgba(var(--acc), .6) 50%, transparent 50%);
+  border: 1.5px dashed rgba(var(--acc), .8);
+}
 </style>
 
 </head>
@@ -4458,6 +4490,7 @@ html[data-validate="slide"] #home .slide-intro { display: block; }
       <div class="calendar-grid" id="calendarGrid"></div>
       <div class="legend">
         <span><i class="dot dot-done"></i>Validée</span>
+        <span><i class="dot dot-partial"></i>Partielle</span>
         <span><i class="dot dot-missed"></i>Manquée</span>
         <span><i class="dot dot-today"></i>Aujourd'hui</span>
       </div>
@@ -4642,7 +4675,7 @@ html[data-validate="slide"] #home .slide-intro { display: block; }
   <div class="subpage" id="settings-backup">
     <div class="card">
       <h3>SAUVEGARDE</h3>
-      <p class="muted small">Tes données sont stockées uniquement sur cet appareil. Exporte-les de temps en temps pour ne rien perdre (changement de téléphone, données du navigateur effacées).</p>
+      <p class="muted small">Tes données restent sur cet appareil. Exporte-les de temps en temps pour ne rien perdre.</p>
       <button class="secondary full" id="exportData">EXPORTER MES DONNÉES</button>
       <button class="secondary full" style="margin-top:8px" id="importDataBtn">IMPORTER UNE SAUVEGARDE</button>
       <input type="file" id="importDataFile" accept="application/json,.json" style="display:none">
@@ -4659,21 +4692,15 @@ html[data-validate="slide"] #home .slide-intro { display: block; }
     </div>
 
     <div class="card">
-      <h3>COMPTE</h3>
-      <p class="muted small">Tu n'as pas de compte : ton arc vit sur ce téléphone. <span class="store-hide">La connexion (Apple, Google ou email) arrivera avec la version App Store, pour retrouver ton arc sur un autre téléphone. Tu n'auras rien à refaire.</span><span class="store-only">Pense à exporter ta sauvegarde de temps en temps pour la retrouver sur un autre téléphone.</span></p>
-    </div>
-    <div class="card">
-      <h3>CONFIDENTIALITÉ</h3>
-      <p class="muted small">Tes habitudes, séances, poids et mensurations sont enregistrés uniquement sur cet appareil. Il n'y a ni publicité, ni outil de mesure d'audience, ni revente de données. <span class="fonts-remote">Les polices du texte sont chargées depuis Google Fonts.</span><span class="fonts-local">Les polices du texte sont embarquées dans l'appli.</span></p>
+      <h3>À SAVOIR</h3>
+      <p class="muted small"><strong>Pas de compte.</strong> Ton arc vit sur ce téléphone. <span class="store-hide">La connexion (Apple, Google ou email) arrivera avec la version App Store.</span><span class="store-only">Pour changer de téléphone, exporte une sauvegarde.</span></p>
+      <p class="muted small"><strong>Vie privée.</strong> Tes habitudes, séances, poids et mensurations ne quittent pas cet appareil. Ni publicité, ni mesure d'audience, ni revente de données.<span class="fonts-remote"> Les polices viennent de Google Fonts.</span></p>
+      <p class="muted small"><strong>Santé.</strong> YEARS ARC ne remplace pas un avis médical. En cas de doute, demande conseil à un professionnel.</p>
       <button type="button" class="secondary full" id="openPolicy">LIRE LA POLITIQUE DE CONFIDENTIALITÉ</button>
     </div>
     <div class="card">
-      <h3>SANTÉ</h3>
-      <p class="muted small">YEARS ARC ne remplace pas un avis médical ni un coach diplômé. Si tu reprends le sport après une pause, ou si tu as un doute sur ta santé, demande conseil à un professionnel avant de commencer.</p>
-    </div>
-    <div class="card">
       <h3>EFFACER MES DONNÉES</h3>
-      <p class="muted small">Supprime tout ce que l'appli a enregistré sur ce téléphone : habitudes, séances, badges, réglages. C'est définitif. Exporte d'abord une sauvegarde si tu veux pouvoir tout récupérer.</p>
+      <p class="muted small">Supprime tout ce que l'appli a enregistré ici. C'est définitif : exporte d'abord une sauvegarde si tu veux pouvoir tout récupérer.</p>
       <button class="secondary full danger" id="eraseData">EFFACER TOUTES MES DONNÉES</button>
     </div>
   </div>
@@ -6284,6 +6311,12 @@ function processPastDays() {
 function dayComplete(date) {
   const h=data.habits[date]||{};
   return getHabits().every(item=>h[item.id]===true);
+}
+/* Avancement d'une journée : combien d'habitudes cochées sur le total */
+function dayProgress(date) {
+  const h=data.habits[date]||{};
+  const list=getHabits();
+  return {done:list.filter(item=>h[item.id]===true).length,total:list.length||1};
 }
 function weeklyCount(id,date=localDate()) {
   const start=weekStart(date);
@@ -9604,6 +9637,29 @@ function goalsDoneList() {
   return data.goalsDone;
 }
 
+/* Idées d'objectifs proposées quand la liste est vide (adaptées aux objectifs choisis au départ) */
+const GOAL_IDEAS = {
+  muscle:     ["Prendre 3 kg de muscle","Faire 4 séances par semaine pendant 2 mois","Réussir 10 tractions"],
+  strength:   ["Soulever mon poids du corps au développé couché","Gagner 10 kg au squat","Tenir 1 minute de gainage"],
+  fat:        ["Perdre 5 kg","Marcher 10 000 pas par jour pendant un mois","Cuisiner chez moi toute la semaine"],
+  endurance:  ["Courir 5 km sans m'arrêter","Courir 10 km","Faire 3 sorties running par semaine"],
+  discipline: ["Tenir 30 jours sans rater une journée","Me lever à la même heure pendant 2 semaines","Zéro écran après 22 h pendant 1 mois"],
+  general:    ["Lire 20 minutes par jour","Boire 2 litres d'eau par jour","Dormir 8 heures chaque nuit"]
+};
+function goalIdeas() {
+  const mine=(data.settings&&data.settings.profile&&data.settings.profile.goals)||[];
+  const list=[];
+  mine.forEach(g=>(GOAL_IDEAS[g]||[]).slice(0,2).forEach(x=>list.push(x)));
+  GOAL_IDEAS.general.forEach(x=>list.push(x));
+  return list.filter(x=>!data.goals.includes(x)).slice(0,4);
+}
+function addGoalText(value) {
+  if(!value) return false;
+  if(data.goals.includes(value)) return false;
+  data.goals.push(value);save();renderGoals();
+  return true;
+}
+
 function renderGoals() {
   const el=document.getElementById("goalsList");
   const done=goalsDoneList().filter(g=>data.goals.includes(g)).length;
@@ -9614,7 +9670,14 @@ function renderGoals() {
   document.getElementById("goalsMeter").style.width=percent+"%";
 
   if(!total) {
-    el.innerHTML='<div class="empty">Aucun objectif pour le moment. Ajoute ton premier objectif.</div>';
+    el.innerHTML='<div class="empty goal-empty"><strong>Pas encore d\'objectif.</strong><span>Choisis une idée ci-dessous, ou écris la tienne plus bas.</span><div class="idea-list"></div></div>';
+    const box=el.querySelector(".idea-list");
+    goalIdeas().forEach(idea=>{
+      const b=document.createElement("button");
+      b.type="button";b.className="idea-chip";b.textContent="+ "+idea;
+      b.addEventListener("click",()=>addGoalText(idea));
+      box.appendChild(b);
+    });
     return;
   }
   el.innerHTML="";
@@ -9960,8 +10023,19 @@ function renderCalendar() {
     const cell=document.createElement("div");
     cell.className="calendar-day";
     cell.textContent=day;
-    if(data.validatedDays.includes(date)) cell.classList.add("done");
-    else if(data.missedDays.includes(date)) cell.classList.add("missed");
+    const prog=dayProgress(date);
+    if(data.validatedDays.includes(date)) {
+      cell.classList.add("done");
+      cell.title=cell.ariaLabel=day+" : validée";
+    } else if(prog.done>0) {
+      /* Partielle : une partie des habitudes cochées, journée pas validée */
+      cell.classList.add("partial");
+      cell.style.setProperty("--pct",Math.round(prog.done/prog.total*100)+"%");
+      cell.title=cell.ariaLabel=day+" : partielle ("+prog.done+"/"+prog.total+")";
+    } else if(data.missedDays.includes(date)) {
+      cell.classList.add("missed");
+      cell.title=cell.ariaLabel=day+" : manquée";
+    }
     if(date===localDate()) cell.classList.add("today");
     grid.appendChild(cell);
   }
