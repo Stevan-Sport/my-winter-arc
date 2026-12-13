@@ -4016,6 +4016,25 @@ html[data-validate="slide"] #home .slide-intro { display: block; }
   background: linear-gradient(to top, rgba(var(--acc), .6) 50%, transparent 50%);
   border: 1.5px dashed rgba(var(--acc), .8);
 }
+
+/* Stats : bilan semaine / mois */
+.review-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: var(--panel2); border: 1px solid rgba(255, 255, 255, .08); }
+.seg-btn {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.seg-btn.active { background: rgb(var(--acc)); color: #fff; }
+#reviewCard .stat-row { margin: 10px 0 0; }
+.review-line { margin: 12px 2px 0; font-size: 13.5px; }
+#reviewStreak { color: var(--muted); margin-top: 4px; }
 </style>
 
 </head>
@@ -4463,6 +4482,26 @@ html[data-validate="slide"] #home .slide-intro { display: block; }
 
   <!-- PROGRESSION : jours cumulés, avertissements, années passées -->
   <div class="subpage active" id="stats-progress">
+    <div class="card" id="reviewCard">
+      <div class="review-head">
+        <div class="eyebrow">TON BILAN</div>
+        <div class="seg" role="tablist" aria-label="Période du bilan">
+          <button type="button" class="seg-btn active" data-period="week" role="tab" aria-selected="true">Semaine</button>
+          <button type="button" class="seg-btn" data-period="month" role="tab" aria-selected="false">Mois</button>
+        </div>
+      </div>
+      <p class="muted small" id="reviewRange"></p>
+      <div class="stat-row two">
+        <div class="stat"><strong id="reviewValidated">0</strong><span>Validées</span></div>
+        <div class="stat"><strong id="reviewPartial">0</strong><span>Partielles</span></div>
+      </div>
+      <div class="stat-row two">
+        <div class="stat"><strong id="reviewSessions">0</strong><span>Séances</span></div>
+        <div class="stat"><strong id="reviewRate">0 %</strong><span>Régularité</span></div>
+      </div>
+      <p class="review-line" id="reviewDelta"></p>
+      <p class="review-line" id="reviewStreak"></p>
+    </div>
     <div class="card">
       <div class="eyebrow">PROGRESSION GLOBALE</div>
       <div class="total-number" id="statsTotal">0 jours</div>
@@ -6335,6 +6374,18 @@ function currentStreak() {
   let n=0;
   while(data.validatedDays.includes(d)) { n++; d=addDays(d,-1); }
   return n;
+}
+
+/* Plus longue série de jours validés d'affilée (record) */
+function bestStreak() {
+  const days=[...new Set(data.validatedDays)].sort();
+  let best=0,run=0,prev=null;
+  days.forEach(d=>{
+    run=(prev && diffDays(prev,d)===1)?run+1:1;
+    if(run>best) best=run;
+    prev=d;
+  });
+  return best;
 }
 
 /* Coche un objectif de la semaine pour une date (renvoie true si c'est nouveau) */
@@ -10000,11 +10051,67 @@ function renderStats() {
   document.getElementById("statsStart").textContent="Début de ton parcours : "+parseDate(data.startDate).toLocaleDateString("fr-FR");
   document.getElementById("warningCount").textContent=warningCount(today)+" / "+maxWarnings();
   document.getElementById("warningRule").textContent=ruleSentence()+" Tes jours cumulés sont conservés.";
+  renderReview();
   renderCalendar();
   renderYearHistory();
   checkAchievements();
 renderAchievements();
 }
+/* Bilan de la semaine / du mois */
+let reviewPeriod="week";
+function reviewRange(period,offset=0) {
+  const today=localDate();
+  if(period==="week") {
+    const start=addDays(weekStart(today),-7*offset);
+    return {start,end:offset?addDays(start,6):today};
+  }
+  const d=parseDate(today);
+  const first=new Date(d.getFullYear(),d.getMonth()-offset,1,12);
+  const last=new Date(d.getFullYear(),d.getMonth()-offset+1,0,12);
+  return {start:localDate(first),end:offset?localDate(last):today};
+}
+function reviewStats(range) {
+  let validated=0,partial=0,elapsed=0;
+  for(let d=range.start;diffDays(d,range.end)>=0;d=addDays(d,1)) {
+    if(diffDays(data.startDate,d)<0) continue;
+    elapsed++;
+    if(data.validatedDays.includes(d)) validated++;
+    else if(dayProgress(d).done>0) partial++;
+  }
+  const sessions=(data.completedSessions||[]).filter(x=>x.date>=range.start && x.date<=range.end).length;
+  return {validated,partial,elapsed,sessions,rate:elapsed?Math.round(validated/elapsed*100):0};
+}
+function renderReview() {
+  const cur=reviewStats(reviewRange(reviewPeriod,0));
+  const prev=reviewStats(reviewRange(reviewPeriod,1));
+  const fmt=d=>parseDate(d).toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
+  const r=reviewRange(reviewPeriod,0);
+  document.getElementById("reviewRange").textContent=(reviewPeriod==="week"?"Cette semaine":"Ce mois-ci")+" · du "+fmt(r.start)+" au "+fmt(r.end);
+  document.getElementById("reviewValidated").textContent=cur.validated;
+  document.getElementById("reviewPartial").textContent=cur.partial;
+  document.getElementById("reviewSessions").textContent=cur.sessions;
+  document.getElementById("reviewRate").textContent=cur.rate+" %";
+  const label=reviewPeriod==="week"?"la semaine dernière":"le mois dernier";
+  const diff=cur.validated-prev.validated;
+  let delta;
+  if(!prev.elapsed) delta="C'est ta première période : le comparatif arrivera la prochaine fois.";
+  else if(diff>0) delta="+"+diff+" jour"+(diff>1?"s":"")+" validé"+(diff>1?"s":"")+" par rapport à "+label+". Bravo.";
+  else if(diff<0) delta=diff+" jour"+(diff<-1?"s":"")+" validé"+(diff<-1?"s":"")+" par rapport à "+label+". Tu peux revenir plus fort.";
+  else delta="Autant de jours validés que "+label+".";
+  document.getElementById("reviewDelta").textContent=delta;
+  const cs=currentStreak(),bs=bestStreak();
+  document.getElementById("reviewStreak").textContent="Série en cours : "+cs+" jour"+(cs>1?"s":"")+" · Record : "+bs+" jour"+(bs>1?"s":"");
+}
+document.querySelectorAll("#reviewCard .seg-btn").forEach(btn=>btn.addEventListener("click",()=>{
+  reviewPeriod=btn.dataset.period;
+  document.querySelectorAll("#reviewCard .seg-btn").forEach(b=>{
+    const on=b===btn;
+    b.classList.toggle("active",on);
+    b.setAttribute("aria-selected",on?"true":"false");
+  });
+  renderReview();
+}));
+
 function renderCalendar() {
   const y=calendarDate.getFullYear(),m=calendarDate.getMonth();
   document.getElementById("calendarTitle").textContent=MONTHS[m]+" "+y;
