@@ -4682,6 +4682,11 @@ html[data-validate="slide"] #home .slide-intro { display: block; }
       </summary>
       <p class="muted small">Choisis comment tu valides tes habitudes sur l'accueil. Tu peux changer quand tu veux.</p>
       <div class="theme-grid" id="validateList"></div>
+      <div class="habit-row" id="hapticRow" style="margin-top:12px">
+        <span class="habit-name">Petite vibration à la validation</span>
+        <input type="checkbox" class="check" id="hapticToggle" aria-label="Activer la vibration à la validation">
+      </div>
+      <p class="muted small" id="hapticNote">Sur iPhone, la vibration demande iOS 17.4 ou plus. Sur certains appareils, elle ne marche pas.</p>
     </details>
     <details class="card fold" id="foldLayout">
       <summary>
@@ -4886,7 +4891,7 @@ const PUBLISHER_EMAIL = "stevan.quelen03@gmail.com";
 /* Version pour les stores (App Store, Google Play) :
    true  = on cache ce qui n'existe pas encore (boutons de connexion, ligne Duo, textes « bientôt »).
    false = version actuelle, avec les annonces. */
-const STORE_BUILD = true;
+const STORE_BUILD = false;
 /* Passe automatiquement à true quand les polices sont embarquées dans le fichier (voir PUBLICATION.md). */
 const FONTS_LOCAL = true;
 document.documentElement.dataset.store = STORE_BUILD ? "1" : "0";
@@ -5005,6 +5010,30 @@ function askConfirm(message,options={}) {
     cancel.addEventListener("click",onCancel);
     document.addEventListener("keydown",onKey);
   });
+}
+
+
+/* Petite vibration. Android : navigator.vibrate. iPhone : pas d'API de vibration, mais depuis iOS 17.4
+   un interrupteur natif (input switch) active le retour haptique du système quand on clique son label.
+   À appeler directement depuis un geste de l'utilisateur (toucher, relâcher le glissement). */
+let hapticLabel=null;
+function haptic(kind) {
+  try {
+    if(typeof data!=="undefined" && data.settings && data.settings.haptics===false) return;
+    if(navigator.vibrate) { navigator.vibrate(kind==="success"?[14,40,22]:12); return; }
+    if(!hapticLabel) {
+      hapticLabel=document.createElement("label");
+      hapticLabel.setAttribute("aria-hidden","true");
+      hapticLabel.style.cssText="position:fixed;left:-100px;top:-100px;width:1px;height:1px;opacity:0;pointer-events:none;";
+      const box=document.createElement("input");
+      box.type="checkbox";
+      box.setAttribute("switch","");
+      box.tabIndex=-1;
+      hapticLabel.appendChild(box);
+      document.body.appendChild(hapticLabel);
+    }
+    hapticLabel.click();
+  } catch(_) {}
 }
 
 /* ===== js/data.js ===== */
@@ -7071,7 +7100,7 @@ function bindSlide(row,box,commit) {
     const nowDone=cancelled ? wasDone : (wasDone ? p>0.4 : p>=0.7);
     setP(nowDone?1:0);
     if(nowDone===wasDone) return;
-    if(navigator.vibrate) { try { navigator.vibrate(nowDone?18:8); } catch(_) {} }
+    haptic(nowDone?"success":"tap");
     row.classList.toggle("done",nowDone);
     setTimeout(()=>{ box.checked=nowDone; commit(nowDone); },190);
   };
@@ -7106,6 +7135,7 @@ function buildCheckRow({cls,hue,icon,name,count,checked,extra,onChange}) {
       <input class="check" type="checkbox" aria-label="${label}" ${checked?"checked":""}>`;
     rowToggle(row);
     row.querySelector("input").addEventListener("change",e=>{
+      haptic(e.target.checked?"success":"tap");
       row.classList.toggle("done",e.target.checked);
       onChange(e.target.checked);
     });
@@ -7279,6 +7309,7 @@ function renderHome() {
   document.getElementById("myDuoStatus").className=validated?"status-done":"status-wait";
 }
 document.getElementById("validateDay").addEventListener("click",()=>{
+  haptic("success");
   const today=localDate();
   if(!dayComplete(today)) {
     toast(say("toastTodo"));
@@ -10310,6 +10341,7 @@ function renderTolerance() {
 }
 
 function renderValidate() {
+  document.getElementById("hapticToggle").checked = !(data.settings && data.settings.haptics === false);
   const box = document.getElementById("validateList");
   const cur = currentValidate().id;
   document.getElementById("foldValidateValue").textContent = currentValidate().name;
@@ -10345,6 +10377,11 @@ function renderSettings() {
 
 /* Son de lancement : activer / désactiver / écouter */
 rowToggle(document.getElementById("soundRow"));
+rowToggle(document.getElementById("hapticRow"));
+document.getElementById("hapticToggle").addEventListener("change", e => {
+  updateSettings({ haptics: e.target.checked });
+  if (e.target.checked) haptic("success");
+});
 document.getElementById("splashSoundToggle").addEventListener("change", e => {
   updateSettings({ splashSound: e.target.checked });
   if (e.target.checked) previewLaunchSound();
